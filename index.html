@@ -3,1360 +3,902 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>SiniBET</title>
+  <title>ZUME — Sports & Casino</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <style>
     :root {
-      --green-dark: #065f2e;
-      --green-main: #0a7a3e;
-      --green-bright: #84cc16;
-      --green-light: #e8f5ee;
-      --bg-gray: #f1f5f9;
-      --surface: #ffffff;
-      --text-dark: #0f172a;
-      --text-muted: #64748b;
-      --border: #e2e8f0;
+      --bg: #0c212e;
+      --bg-deep: #081721;
+      --card: #153243;
+      --card-2: #1c3d52;
+      --blue: #0075ff;
+      --green: #22c55e;
+      --red: #ef4444;
+      --lime: #a3e635;
+      --text: #ffffff;
+      --muted: #8fa6b5;
+      --border: #1e4258;
     }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: #040d13; color: var(--text); display: flex; justify-content: center; min-height: 100vh; }
+    body.game-open { overflow: hidden !important; background: #000 !important; }
+    body.game-open .app, body.game-open .overlay, body.game-open .toast { display: none !important; }
 
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: #043d1e; color: var(--text-dark); min-height: 100vh; display: flex; justify-content: center; }
+    .app { width: 100%; max-width: 440px; min-height: 100vh; background: var(--bg); position: relative; padding-bottom: 84px; overflow-x: hidden; }
+    .hidden { display: none !important; }
 
-    .app-shell {
-      width: 100%; max-width: 430px; min-height: 100vh; background: var(--bg-gray);
-      position: relative; padding-bottom: 76px; overflow-x: hidden;
-    }
+    /* HEADER */
+    .top-hdr { position: sticky; top: 0; z-index: 200; background: rgba(12,33,46,0.96); backdrop-filter: blur(10px); padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
+    .brand-logo { font-size: 24px; font-weight: 900; font-style: italic; letter-spacing: 0.5px; color: #fff; cursor: pointer; text-decoration: none; }
+    .brand-logo span { color: var(--blue); }
+    .hdr-right { display: flex; align-items: center; gap: 8px; }
+    .btn-login-top { background: var(--card); color: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 7px 13px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .btn-reg-top { background: var(--blue); color: #fff; border: none; border-radius: 8px; padding: 7px 13px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .wallet-pill { background: var(--card); border: 1px solid var(--border); border-radius: 10px; display: flex; align-items: center; overflow: hidden; cursor: pointer; }
+    .wallet-amt { padding: 6px 10px; font-size: 13px; font-weight: 800; color: #fff; }
+    .wallet-icon { background: var(--blue); padding: 7px 10px; color: #fff; font-size: 13px; }
+    .prof-btn { width: 34px; height: 34px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; }
+    .prof-btn::after { content: ""; width: 8px; height: 8px; background: #ff5b2e; border-radius: 50%; position: absolute; top: 3px; right: 3px; }
 
-    /* Splash Screen (3-second animated) */
-    .splash-overlay {
-      position: fixed; inset: 0; z-index: 5000;
-      background: linear-gradient(180deg, var(--green-dark) 0%, #033b1d 100%);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-      color: #fff; transition: opacity 0.25s ease, visibility 0.25s ease;
-    }
-    .splash-overlay.hide { opacity: 0; visibility: hidden; pointer-events: none; }
-    .splash-logo { max-width: 140px; max-height: 92px; width: auto; height: auto; object-fit: contain; border-radius: 0; border: none; background: transparent; }
-    .splash-bar { width: 170px; height: 6px; background: rgba(255,255,255,0.2); border-radius: 99px; overflow: hidden; }
-    .splash-bar-fill { width: 0%; height: 100%; background: var(--green-bright); }
-    .splash-bar-fill.anim-3s { animation: loadBar3s 3s linear forwards; }
-    @keyframes loadBar3s { from { width: 0%; } to { width: 100%; } }
-
-    /* In-App Game Stage with Back Arrow Only */
-    .game-stage-overlay {
-      position: fixed; inset: 0; z-index: 4200;
-      background: #020617; display: none; flex-direction: column;
-    }
-    .game-stage-overlay.open { display: flex; }
-    .game-back-side-btn {
-      position: fixed; left: 10px; top: 14px; z-index: 4300;
-      width: 42px; height: 42px;
-      display: inline-flex; align-items: center; justify-content: center;
-      background: rgba(6, 95, 46, 0.94); color: #fff;
-      border: 2px solid var(--green-bright); border-radius: 999px;
-      font-size: 16px; font-weight: 900; cursor: pointer;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
-    }
-    .game-stage-frame {
-      width: 100%; height: 100%; border: none; flex: 1; background: #020617;
-    }
-
-    /* Header */
-    .top-header {
-      position: sticky; top: 0; z-index: 200;
-      background: var(--green-dark); color: #fff;
-      padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    }
-    .brand-wrap { display: flex; align-items: center; gap: 8px; cursor: pointer; }
-    .brand-logo-img { max-height: 38px; max-width: 68px; width: auto; height: auto; object-fit: contain; background: transparent; border: none; border-radius: 0; }
-    .brand-name { font-size: 19px; font-weight: 900; letter-spacing: 0.3px; }
-
-    .header-actions { display: flex; align-items: center; gap: 6px; }
-    .h-btn { border: none; border-radius: 8px; padding: 7px 11px; font-size: 12px; font-weight: 800; cursor: pointer; }
-    .h-btn-login { background: var(--green-main); color: #fff; border: 1px solid rgba(255,255,255,0.25); }
-    .h-btn-reg { background: var(--green-bright); color: #052e16; }
-    .h-icon-btn {
-      width: 34px; height: 34px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25);
-      background: var(--green-main); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer;
-    }
-    .wallet-pill {
-      display: none; align-items: center; gap: 6px; background: var(--green-main);
-      border: 1px solid rgba(255,255,255,0.3); border-radius: 8px; padding: 4px 6px 4px 10px; font-size: 12.5px; font-weight: 900;
-    }
-    .wallet-pill.show { display: flex; }
-    .wallet-plus { width: 24px; height: 24px; border-radius: 6px; border: none; background: var(--green-bright); color: #052e16; font-weight: 900; cursor: pointer; }
-
-    /* Sub Nav Bar */
-    .sub-nav {
-      background: var(--green-main); display: flex; overflow-x: auto; scrollbar-width: none;
-      border-bottom: 1px solid rgba(255,255,255,0.12);
-    }
-    .sub-nav::-webkit-scrollbar { display: none; }
-    .sub-tab {
-      background: none; border: none; color: #e2e8f0; font-size: 12px; font-weight: 800;
-      padding: 11px 13px; white-space: nowrap; cursor: pointer; border-bottom: 3px solid transparent;
-    }
-    .sub-tab.active { color: #fff; border-bottom-color: var(--green-bright); }
-
-    /* Sports Icon Strip */
-    .sport-strip {
-      background: #1e293b; color: #fff; display: flex; overflow-x: auto; scrollbar-width: none;
-      padding: 8px 6px; gap: 8px;
-    }
-    .sport-strip::-webkit-scrollbar { display: none; }
-    .sport-chip {
-      min-width: 68px; background: transparent; border: none; color: #e2e8f0;
-      display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10px; font-weight: 700; cursor: pointer; flex-shrink: 0;
-    }
-    .sport-chip i { font-size: 16px; color: #cbd5e1; }
-    .sport-chip.active i, .sport-chip.active span { color: var(--green-bright); }
-
-    /* Toast */
-    .toast {
-      position: fixed; top: 66px; left: 50%; transform: translateX(-50%); width: calc(100% - 24px); max-width: 406px;
-      background: var(--green-dark); color: #fff; padding: 10px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
-      z-index: 5500; display: none; justify-content: space-between; align-items: center; box-shadow: 0 8px 20px rgba(0,0,0,0.25);
-    }
-    .toast.err { background: #b91c1c; }
-    .toast.show { display: flex; }
-
-    /* Views */
     .view { display: none; }
     .view.active { display: block; }
 
-    /* Banners */
-    .banner-wrap { padding: 10px; position: relative; }
-    .banner-track { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
-    .banner-track::-webkit-scrollbar { display: none; }
-    .banner-card {
-      min-width: 92%; height: 155px; border-radius: 12px; scroll-snap-align: start;
-      position: relative; overflow: hidden; cursor: pointer; background: var(--green-dark);
-    }
-    .banner-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .banner-cta {
-      position: absolute; left: 12px; bottom: 12px; background: #fff; color: var(--green-dark);
-      border: none; border-radius: 8px; padding: 6px 12px; font-size: 11px; font-weight: 900; cursor: pointer;
-    }
+    /* NORMAL MOBILE BANNERS (NO OVER-ZOOM, SMOOTH SLIDE) */
+    .banner-carousel { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 10px 12px 6px; scroll-behavior: smooth; }
+    .banner-carousel::-webkit-scrollbar { display: none; }
+    .b-slide { min-width: 100%; width: 100%; height: 158px; border-radius: 14px; overflow: hidden; position: relative; scroll-snap-align: start; flex-shrink: 0; background: linear-gradient(120deg, #102a3b, #004e92); cursor: pointer; border: 1px solid var(--border); }
+    .b-slide img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+    .b-slide-overlay { position: absolute; inset: 0; padding: 14px 16px; background: linear-gradient(90deg, rgba(8,23,33,0.92) 0%, rgba(8,23,33,0.22) 100%); display: flex; flex-direction: column; justify-content: flex-end; }
+    .b-slide-overlay h3 { font-size: 18px; font-weight: 900; line-height: 1.15; }
+    .b-slide-overlay p { font-size: 12px; color: #cbd5e1; margin-top: 3px; }
+    .dots-row { display: flex; justify-content: center; gap: 6px; padding: 4px 0 12px; }
+    .dots-row i { width: 6px; height: 6px; border-radius: 50%; background: var(--border); display: inline-block; }
+    .dots-row i.on { width: 16px; border-radius: 4px; background: var(--blue); }
 
-    /* Section Header */
-    .sec-bar {
-      background: var(--green-main); color: #fff; padding: 9px 12px;
-      display: flex; align-items: center; justify-content: space-between; font-size: 13.5px; font-weight: 800; margin-top: 6px;
-    }
+    /* COMPACT & SPACED GAME SECTIONS */
+    .game-block { margin-bottom: 30px; padding-bottom: 12px; border-bottom: 1px solid rgba(30,66,88,0.5); }
+    .sec-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 12px 10px; }
+    .sec-title { font-size: 15.5px; font-weight: 800; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .sec-arrows { display: flex; gap: 6px; }
+    .arr-btn { width: 28px; height: 28px; border-radius: 8px; background: var(--card); border: 1px solid var(--border); color: var(--muted); display: flex; align-items: center; justify-content: center; font-size: 12px; cursor: pointer; }
 
-    /* Top Matches Scroller */
-    .top-matches-row { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 10px; }
-    .top-matches-row::-webkit-scrollbar { display: none; }
-    .match-card {
-      min-width: 288px; background: var(--surface); border-radius: 12px; border: 1px solid var(--border);
-      padding: 12px; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0;
-    }
-    .mc-top { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); font-weight: 700; }
-    .mc-teams { display: flex; align-items: center; justify-content: space-around; text-align: center; gap: 8px; }
-    .team-col { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 40%; }
-    .team-logo-img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 2px solid #e2e8f0; background: #fff; }
-    .team-name { font-size: 12px; font-weight: 800; color: var(--text-dark); }
-    .vs-col { font-size: 12px; font-weight: 900; color: var(--green-main); }
-    .odds-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-    .odd-btn {
-      background: #e2e8f0; border: 1px solid #cbd5e1; border-radius: 7px; padding: 8px 4px;
-      display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; font-weight: 800; cursor: pointer; color: #0f172a;
-    }
-    .odd-btn.selected { background: var(--green-bright); border-color: #65a30d; color: #052e16; }
-
-    /* Odds Table Rows */
-    .odds-table-hdr {
-      display: grid; grid-template-columns: 52px 1fr 168px; padding: 7px 10px;
-      background: #f8fafc; border-bottom: 1px solid var(--border); font-size: 11px; font-weight: 800; color: var(--text-muted);
-    }
-    .match-row {
-      display: grid; grid-template-columns: 52px 1fr 168px; align-items: center; gap: 6px;
-      background: var(--surface); border-bottom: 1px solid var(--border); padding: 9px 10px;
-    }
-    .mr-time { font-size: 11px; font-weight: 800; color: var(--green-dark); line-height: 1.25; }
-    .mr-teams { font-size: 12.5px; font-weight: 800; line-height: 1.3; }
-    .mr-odds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
-    .mr-odd-btn {
-      background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; padding: 9px 2px;
-      text-align: center; font-size: 12px; font-weight: 800; cursor: pointer; color: #0f172a;
-    }
-    .mr-odd-btn.selected { background: var(--green-bright); border-color: #65a30d; color: #052e16; }
-
-    /* Special Games */
-    .games-search-row { display: flex; gap: 8px; padding: 10px; background: var(--surface); border-bottom: 1px solid var(--border); }
-    .search-input { flex: 1; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; outline: none; }
-    .cat-chips { display: flex; gap: 7px; overflow-x: auto; scrollbar-width: none; padding: 8px 10px; background: #fff; }
-    .cat-chips::-webkit-scrollbar { display: none; }
-    .cat-chip {
-      border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; border-radius: 8px;
-      padding: 7px 12px; font-size: 12px; font-weight: 800; white-space: nowrap; cursor: pointer;
-    }
-    .cat-chip.active { background: var(--green-main); color: #fff; border-color: var(--green-main); }
-    .games-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 10px; }
-    .g-card {
-      background: var(--surface); border-radius: 12px; overflow: hidden; border: 1px solid var(--border);
-      display: flex; flex-direction: column; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.04);
-      scroll-margin-top: 120px;
-    }
-    .g-thumb { width: 100%; height: 148px; background: #0f172a; position: relative; }
+    .g-scroll { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 0 12px 8px; }
+    .g-scroll::-webkit-scrollbar { display: none; }
+    .g-card { min-width: 96px; width: 96px; flex-shrink: 0; cursor: pointer; }
+    .g-thumb { width: 96px; height: 118px; border-radius: 12px; overflow: hidden; background: var(--card); border: 1px solid var(--border); }
     .g-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .g-badge { position: absolute; top: 8px; left: 8px; background: var(--green-bright); color: #052e16; font-size: 9.5px; font-weight: 900; padding: 2px 6px; border-radius: 5px; }
-    .g-meta { padding: 9px 10px; text-align: center; }
-    .g-title { font-size: 13.5px; font-weight: 900; color: #0f172a; }
-    .g-sub { font-size: 11px; color: var(--text-muted); font-weight: 700; }
+    .g-meta { display: flex; align-items: center; gap: 4px; font-size: 10px; color: var(--muted); margin-top: 4px; font-weight: 600; }
+    .g-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+    .g-name { font-size: 11px; font-weight: 700; color: #fff; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Promotions */
-    .promo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 10px; }
-    .promo-item { background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
-    .promo-art { height: 110px; background: linear-gradient(135deg, var(--green-dark), var(--green-main)); color: #fff; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 900; font-size: 17px; padding: 10px; }
-    .promo-body { padding: 10px; display: flex; flex-direction: column; gap: 8px; }
-    .promo-btn { background: var(--green-main); color: #fff; border: none; border-radius: 7px; padding: 8px; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .hd-banner-4k { margin: 20px 12px; border-radius: 16px; overflow: hidden; background: linear-gradient(135deg, #0b2436, #005bb5 60%, #16a34a); border: 1px solid var(--border); padding: 18px 16px; cursor: pointer; }
+    .hd-tag { display: inline-block; background: #fff; color: #081721; font-size: 10.5px; font-weight: 900; padding: 3px 8px; border-radius: 6px; margin-bottom: 6px; }
+    .hd-banner-4k h3 { font-size: 20px; font-weight: 900; }
+    .hd-banner-4k p { font-size: 12px; color: #e2e8f0; margin-top: 3px; }
 
-    /* Wallet / Deposit / Withdraw */
-    .panel-card { background: #fff; margin: 10px; border-radius: 12px; border: 1px solid var(--border); padding: 14px; display: flex; flex-direction: column; gap: 11px; }
-    .tabs-3 { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--border); background: #fff; }
-    .t3-btn { border: none; background: none; padding: 11px 6px; font-size: 12.5px; font-weight: 800; color: var(--text-muted); border-bottom: 3px solid transparent; cursor: pointer; }
-    .t3-btn.active { color: var(--green-main); border-bottom-color: var(--green-main); }
+    .t-scroll { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0 12px 16px; }
+    .t-scroll::-webkit-scrollbar { display: none; }
+    .t-card { min-width: 312px; background: linear-gradient(135deg, #133144, #0c212e); border: 1px solid var(--border); border-radius: 16px; padding: 14px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; scroll-snap-align: start; }
+    .t-badge { display: inline-block; background: var(--blue); color: #fff; font-size: 10.5px; font-weight: 800; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+    .t-card h4 { font-size: 13px; color: #cbd5e1; font-weight: 600; }
+    .t-prize { font-size: 20px; font-weight: 900; margin: 4px 0 8px; }
+    .t-timer { font-size: 11.5px; color: var(--muted); }
+    .t-timer strong { display: block; color: var(--lime); font-size: 13.5px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .t-gift-photo { width: 96px; height: 96px; border-radius: 16px; object-fit: cover; border: 2px solid #fbbf24; box-shadow: 0 6px 16px rgba(0,0,0,0.4); flex-shrink: 0; background: #1c3d52; }
 
-    .method-row {
-      border: 1px solid #cbd5e1; border-radius: 12px; padding: 10px 12px;
-      display: flex; justify-content: space-between; align-items: center; gap: 12px;
-      cursor: pointer; background: #fff;
-    }
-    .method-row.selected { border-color: var(--green-main); background: var(--green-light); }
-    .method-photo {
-      width: 68px; height: 46px; object-fit: contain; display: block; flex-shrink: 0;
-      border: none; border-radius: 0; background: transparent;
-    }
+    .crypto-box { margin: 16px 12px; background: linear-gradient(135deg, #122c3d, #0d212f); border: 1px solid var(--border); border-radius: 16px; padding: 14px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+    .crypto-left { display: flex; align-items: center; gap: 12px; }
+    .crypto-coin { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #111; font-weight: 900; font-size: 15px; display: flex; align-items: center; justify-content: center; }
 
-    .wzu-hero {
-      background: linear-gradient(135deg, #0f172a, #1e293b); color: #fff; border-radius: 16px;
-      padding: 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
-    }
-    .timer-ring {
-      width: 68px; height: 68px; border-radius: 50%;
-      border: 4px solid var(--green-bright);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 13px; font-weight: 900; color: #fff; flex-shrink: 0;
-    }
-    .step-box { border-left: 2px solid #cbd5e1; padding-left: 14px; margin-left: 10px; display: flex; flex-direction: column; gap: 10px; }
-    .step-hdr { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 14px; }
-    .step-num { width: 24px; height: 24px; border-radius: 50%; background: #4f46e5; color: #fff; font-size: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .quick-amts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
-    .q-amt-btn { border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 8px; padding: 8px; font-weight: 800; font-size: 12px; cursor: pointer; }
-    .q-amt-btn.active { background: var(--green-main); color: #fff; border-color: var(--green-main); }
-    .seg-2 { display: grid; grid-template-columns: 1fr 1fr; background: #f1f5f9; padding: 4px; border-radius: 10px; gap: 4px; }
-    .seg-btn { border: none; background: transparent; padding: 9px; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer; color: #334155; }
-    .seg-btn.active { background: #fff; color: #0f172a; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    /* CASINO */
+    .pill-tabs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 10px 12px; }
+    .pill-tabs::-webkit-scrollbar { display: none; }
+    .ptab { background: var(--card); color: var(--muted); border: 1px solid var(--border); border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; flex-shrink: 0; }
+    .ptab.active { background: var(--card-2); color: #fff; border-color: #2f5b78; }
+    .search-box { margin: 8px 12px 18px; background: var(--bg-deep); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; }
+    .search-box input { background: none; border: none; color: #fff; width: 100%; outline: none; font-size: 13.5px; }
 
-    .form-ctrl { width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; font-size: 13px; outline: none; }
-    .btn-green { width: 100%; border: none; border-radius: 9px; background: var(--green-main); color: #fff; padding: 12px; font-size: 13.5px; font-weight: 900; cursor: pointer; }
-    .btn-lime { width: 100%; border: none; border-radius: 9px; background: var(--green-bright); color: #052e16; padding: 12px; font-size: 13.5px; font-weight: 900; cursor: pointer; }
+    /* SPORTS */
+    .league-badge-row { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 6px 12px 10px; }
+    .league-badge-row::-webkit-scrollbar { display: none; }
+    .lb-item { min-width: 78px; text-align: center; cursor: pointer; flex-shrink: 0; scroll-snap-align: start; }
+    .lb-circle { width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 5px; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; color: #fff; border: 2px solid rgba(255,255,255,0.25); background: var(--card-2); }
+    .lb-circle img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .lb-item span { font-size: 10.5px; color: var(--muted); font-weight: 700; display: block; line-height: 1.2; }
 
-    /* Floating Betslip + Chat */
-    .betslip-fab {
-      position: fixed; right: max(12px, calc(50% - 204px)); bottom: 132px; z-index: 250;
-      background: var(--green-main); color: #fff; border: 2px solid #fff; border-radius: 999px;
-      padding: 8px 14px; display: none; align-items: center; gap: 10px; box-shadow: 0 8px 20px rgba(0,0,0,0.28); cursor: pointer;
-    }
-    .betslip-fab.show { display: flex; }
-    .bs-count { width: 28px; height: 28px; border-radius: 50%; background: #fff; color: var(--green-dark); font-weight: 900; display: flex; align-items: center; justify-content: center; font-size: 13px; }
-    .chat-fab {
-      position: fixed; right: max(12px, calc(50% - 204px)); bottom: 72px; z-index: 240;
-      width: 50px; height: 50px; border-radius: 50%; background: var(--green-main); color: #fff;
-      border: 2px solid #fff; font-size: 20px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 6px 16px rgba(0,0,0,0.25);
-    }
+    .sport-cat-row { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; padding: 8px 12px 10px; }
+    .sport-cat-row::-webkit-scrollbar { display: none; }
+    .sc-item { min-width: 72px; text-align: center; cursor: pointer; flex-shrink: 0; }
+    .sc-circle { width: 58px; height: 58px; border-radius: 50%; overflow: hidden; background: #fff; border: 2px solid var(--border); margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; position: relative; }
+    .sc-circle img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .sc-item.active .sc-circle { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(0,117,255,0.4); }
+    .sc-item span { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .sc-item.active span { color: #fff; }
 
-    /* Bottom Navigation */
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px;
-      background: var(--green-main); display: grid; grid-template-columns: repeat(5, 1fr);
-      padding: 7px 4px 10px; z-index: 220; border-top: 1px solid rgba(255,255,255,0.18);
-    }
-    .bn-btn {
-      background: none; border: none; color: #d1fae5; display: flex; flex-direction: column; align-items: center; gap: 3px;
-      font-size: 10.5px; font-weight: 800; cursor: pointer;
-    }
-    .bn-btn i { font-size: 16px; }
-    .bn-btn.active { color: #fff; }
+    .sp-columns-scroll { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; padding: 0 12px 14px; }
+    .sp-columns-scroll::-webkit-scrollbar { display: none; }
+    .sp-col { min-width: 326px; width: 326px; flex-shrink: 0; scroll-snap-align: start; display: flex; flex-direction: column; gap: 9px; }
 
-    /* Auth Modal & Menu Drawer */
-    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 3000; display: none; align-items: center; justify-content: center; padding: 14px; }
-    .modal-bg.open { display: flex; }
-    .auth-box { width: 100%; max-width: 380px; background: var(--green-dark); color: #fff; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 11px; position: relative; }
-    .drawer-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 3100; display: none; justify-content: flex-end; }
-    .drawer-bg.open { display: flex; }
-    .drawer-panel { width: 82%; max-width: 340px; height: 100%; background: var(--green-dark); color: #fff; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
-    .menu-group { background: rgba(255,255,255,0.08); border-radius: 12px; overflow: hidden; }
-    .menu-item {
-      width: 100%; background: none; border: none; color: #fff; padding: 12px 14px;
-      display: flex; align-items: center; justify-content: space-between; font-size: 13.5px; font-weight: 700;
-      border-bottom: 1px solid rgba(255,255,255,0.08); cursor: pointer;
-    }
-    .menu-item:last-child { border-bottom: none; }
+    .match-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 11px 12px; }
+    .mc-league { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; margin-bottom: 7px; }
+    .mc-live-pill { display: inline-flex; align-items: center; gap: 5px; background: rgba(239,68,68,0.18); color: #f87171; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; }
+    .mc-team { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; font-size: 13px; font-weight: 700; }
+    .mc-tinfo { display: flex; align-items: center; gap: 8px; }
+    .mc-tinfo img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; background: #fff; }
+    .odds-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+    .odd-btn { background: var(--bg-deep); border: 1px solid var(--border); border-radius: 8px; padding: 7px 6px; display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: #fff; cursor: pointer; }
+    .odd-btn span { color: var(--muted); font-weight: 700; }
+    .odd-btn strong { font-weight: 800; }
+    .odd-btn.picked { background: var(--blue); border-color: var(--blue); }
+    .odd-btn.picked span { color: #dbeafe; }
+
+    .hist-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin: 0 12px 10px; display: flex; justify-content: space-between; align-items: center; }
+
+    /* FREE MONEY */
+    .fm-hero-img { margin: 10px 12px; border-radius: 18px; overflow: hidden; position: relative; border: 1px solid var(--border); background: linear-gradient(135deg, #1b3b55, #0a1b26); min-height: 290px; }
+    .fm-hero-img img { width: 100%; height: 290px; object-fit: cover; display: block; }
+    .fm-hero-ov { position: absolute; inset: 0; padding: 18px; background: linear-gradient(180deg, rgba(8,23,33,0.12) 0%, rgba(8,23,33,0.95) 100%); display: flex; flex-direction: column; justify-content: flex-end; }
+    .fm-hero-ov h2 { font-size: 21px; font-weight: 900; margin: 4px 0; }
+    .fm-hero-ov p { font-size: 12px; color: #cbd5e1; margin-bottom: 12px; }
+
+    /* FORMS */
+    .form-card { margin: 12px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
+    .ctrl-label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    .ctrl { width: 100%; background: var(--bg-deep); border: 1px solid var(--border); border-radius: 10px; padding: 12px; color: #fff; font-size: 14px; margin-bottom: 12px; outline: none; }
+    .phone-row { display: flex; align-items: center; gap: 8px; background: var(--bg-deep); border: 1px solid var(--border); border-radius: 10px; padding: 0 10px; margin-bottom: 12px; }
+    .et-prefix { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 800; color: #fff; padding-right: 8px; border-right: 1px solid var(--border); }
+    .et-flag-img { width: 24px; height: 16px; border-radius: 2px; object-fit: cover; display: block; }
+    .et-flag-fb { width: 24px; height: 16px; border-radius: 2px; background: linear-gradient(180deg, #078930 0 33%, #fcdd09 33% 66%, #da121a 66% 100%); display: inline-block; }
+    .phone-row input { flex: 1; background: none; border: none; color: #fff; padding: 12px 4px; font-size: 14px; outline: none; }
+    .social-reg-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 14px; }
+    .soc-reg-btn { background: var(--bg-deep); border: 1px solid var(--border); border-radius: 10px; height: 42px; color: #fff; font-size: 17px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+
+    .btn-blue { width: 100%; background: var(--blue); color: #fff; border: none; border-radius: 10px; padding: 13px; font-size: 14px; font-weight: 800; cursor: pointer; }
+    .btn-lime { width: 100%; background: var(--lime); color: #0c1702; border: none; border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 900; cursor: pointer; }
+    .tele-only-btn { background: #ffffff; border-radius: 14px; padding: 18px 14px; display: flex; align-items: center; justify-content: center; cursor: pointer; margin: 10px 0 14px; width: 160px; }
+    .tele-only-btn img { max-height: 54px; max-width: 100%; object-fit: contain; display: block; }
+    .amt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .amt-chip { background: var(--bg-deep); border: 1px solid var(--border); color: #fff; border-radius: 10px; padding: 10px 6px; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .amt-chip.active { background: var(--blue); border-color: var(--blue); }
+
+    /* POST-REGISTER FULL FOOTBALL BONUS PAGE */
+    .reg-bonus-full { min-height: calc(100vh - 60px); background: linear-gradient(180deg, #071924 0%, #0d3b2e 55%, #081721 100%); display: flex; flex-direction: column; justify-content: space-between; padding: 16px; }
+    .football-stage { border-radius: 18px; overflow: hidden; border: 1px solid rgba(255,255,255,0.16); background: #06131c; }
+    .football-stage img { width: 100%; height: 240px; object-fit: cover; display: block; }
+
+    /* P2P TELEBIRR PAGE */
+    .p2p-wrap { background: #f3f4f6; color: #111827; min-height: calc(100vh - 60px); padding: 16px 14px 30px; }
+    .p2p-box { background: #fff; border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+    .p2p-num { background: #f3f4f6; border-radius: 10px; padding: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 17px; font-weight: 900; margin: 8px 0; }
+    .tx-status { font-size: 12.5px; font-weight: 800; padding: 8px 10px; border-radius: 8px; margin-bottom: 10px; display: none; }
+    .tx-status.err { display: block; background: #fee2e2; color: #991b1b; }
+    .tx-status.ok { display: block; background: #dcfce7; color: #166534; }
+
+    /* FOOTER */
+    .site-footer { padding: 18px 12px 24px; border-top: 1px solid var(--border); margin-top: 16px; background: var(--bg-deep); }
+    .ft-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; cursor: pointer; }
+    .ft-card h4 { font-size: 15px; font-weight: 800; }
+    .ft-card p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .ft-socials { display: flex; justify-content: space-between; gap: 6px; margin: 14px 0; }
+    .ft-soc { width: 40px; height: 40px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 17px; cursor: pointer; }
+    .ft-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font-size: 12px; color: var(--muted); }
+    .qr-badge { background: #fff; color: #111; border-radius: 8px; padding: 6px 10px; display: flex; align-items: center; gap: 8px; font-size: 10.5px; font-weight: 800; }
+
+    /* BOTTOM NAV */
+    .bot-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 440px; background: #0d2230; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 0 10px; z-index: 300; }
+    .bnav { background: none; border: none; color: var(--muted); font-size: 10.5px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+    .bnav i { font-size: 18px; }
+    .bnav.active { color: #fff; }
+    .nav-ball-dot { width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ffffff 0%, #e5e7eb 60%, #111827 100%); border: 1.5px solid #0f172a; display: inline-flex; align-items: center; justify-content: center; color: #0f172a; font-size: 10px; font-weight: 900; }
+
+    /* DRAWER / MODAL */
+    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 900; display: none; align-items: center; justify-content: center; }
+    .overlay.open { display: flex; }
+    .drawer { width: 100%; max-width: 440px; height: 100%; background: var(--bg); overflow-y: auto; padding: 14px; }
+    .m-row { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 13px 14px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; cursor: pointer; font-weight: 700; font-size: 14px; }
+    .m-row .ml { display: flex; align-items: center; gap: 12px; }
+    .m-row i { color: var(--muted); width: 20px; text-align: center; }
+    .modal-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 18px; width: 95%; max-width: 416px; text-align: center; }
+    .modal-photo { width: 100%; height: 240px; border-radius: 14px; object-fit: cover; margin-bottom: 14px; border: 1px solid var(--border); }
+
+    .float-bonus { position: fixed; left: 12px; bottom: 82px; width: 62px; height: 62px; border-radius: 18px; overflow: hidden; border: 2px solid #fbbf24; z-index: 250; cursor: pointer; box-shadow: 0 8px 20px rgba(0,0,0,0.55); background: #1c3d52; padding: 0; }
+    .float-bonus img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .game-stage { position: fixed; inset: 0; width: 100vw; height: 100dvh; background: #000; z-index: 99999; display: none; flex-direction: column; }
+    .game-stage.open { display: flex; }
+    .game-stage-bar { flex-shrink: 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; background: var(--bg-deep); color: #fff; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+    .stage-actions { display: flex; align-items: center; gap: 6px; }
+    .stage-btn { border: none; border-radius: 7px; padding: 6px 10px; font-size: 12px; font-weight: 800; cursor: pointer; color: #fff; }
+    .game-stage iframe { flex: 1; width: 100%; height: 100%; border: none; background: #000; }
+
+    .toast { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); background: #153243; color: #fff; padding: 9px 16px; border-radius: 999px; font-size: 12px; font-weight: 700; z-index: 2000; border: 1px solid var(--blue); }
   </style>
 </head>
 <body>
-  <!-- Splash Screen (3 Seconds) -->
-  <div class="splash-overlay hide" id="splashOverlay">
-    <img src="logo.jpg" class="splash-logo" alt="SiniBET" onerror="this.style.visibility='hidden'" />
-    <div style="font-size:26px;font-weight:900;">SiniBET</div>
-    <div style="font-size:12px;opacity:0.9;" id="splashSub">Loading...</div>
-    <div class="splash-bar"><div class="splash-bar-fill" id="splashFill"></div></div>
-  </div>
-
-  <!-- Game Stage with Back Arrow Only -->
-  <div class="game-stage-overlay" id="gameStageOverlay">
-    <button type="button" class="game-back-side-btn" id="gameBackSideBtn" onclick="exitGameToPreviousView()" aria-label="Back">
-      <i class="fa-solid fa-arrow-left"></i>
-    </button>
-    <iframe class="game-stage-frame" id="gameStageFrame" title="SiniBET Game"></iframe>
-  </div>
-
-  <!-- Toast -->
-  <div class="toast" id="toastBox"><span id="toastMsg">OK</span><button type="button" onclick="this.parentElement.classList.remove('show')" style="background:none;border:none;color:#fff;font-weight:900;">✕</button></div>
-
-  <!-- Auth Modal -->
-  <div class="modal-bg" id="authModal">
-    <div class="auth-box">
-      <button type="button" onclick="closeAuth()" style="position:absolute;right:12px;top:10px;background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">✕</button>
-      <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:4px;">
-        <img src="logo.jpg" style="max-height:44px;max-width:96px;width:auto;height:auto;object-fit:contain;" alt="SiniBET" />
-        <strong style="font-size:22px;">SiniBET</strong>
+<div class="app" id="appRoot">
+  <header class="top-hdr">
+    <a class="brand-logo" onclick="goView('home')">ZUME<span>.</span></a>
+    <div class="hdr-right" id="guestHdr">
+      <button type="button" class="btn-login-top" onclick="goView('login')">Log in</button>
+      <button type="button" class="btn-reg-top" onclick="goView('register')">Register</button>
+    </div>
+    <div class="hdr-right hidden" id="userHdr">
+      <div class="wallet-pill" onclick="goView('deposit')">
+        <span class="wallet-amt" id="hdrBal">Br 0.00</span>
+        <span class="wallet-icon"><i class="fa-solid fa-wallet"></i></span>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(0,0,0,0.2);padding:4px;border-radius:9px;">
-        <button type="button" class="h-btn" id="authTabLogin" onclick="setAuthTab('login')" style="background:transparent;color:#fff;">Login</button>
-        <button type="button" class="h-btn" id="authTabReg" onclick="setAuthTab('register')" style="background:var(--green-bright);color:#052e16;">Register</button>
+      <button type="button" class="prof-btn" onclick="openDrawer('menuDrawer')"><i class="fa-solid fa-bell"></i></button>
+    </div>
+  </header>
+
+  <!-- HOME -->
+  <section class="view active" id="view-home">
+    <div class="banner-carousel" id="homeBannerCarousel" onscroll="syncDots('homeDots',this)">
+      <div class="b-slide" onclick="goView('freemoney')"><img src="banner1.jpg" onerror="this.style.display='none'" /><div class="b-slide-overlay"><h3>LUCKY DRIVE</h3><p>1M USDT New Year Rush</p></div></div>
+      <div class="b-slide" onclick="goView('casino')"><img src="banner2.jpg" onerror="this.style.display='none'" /><div class="b-slide-overlay"><h3>ZUME CASINO</h3><p>81 Top Slots & Crash Games</p></div></div>
+      <div class="b-slide" onclick="goView('sports')"><img src="banner3.jpg" onerror="this.style.display='none'" /><div class="b-slide-overlay"><h3>SPORTS BONUS</h3><p>100% Bonus up to 2,500 ETB</p></div></div>
+      <div class="b-slide" onclick="goView('freemoney')"><img src="banner4.jpg" onerror="this.style.display='none'" /><div class="b-slide-overlay"><h3>VIP REWARDS</h3><p>Daily Points & Free Spins</p></div></div>
+    </div>
+    <div class="dots-row" id="homeDots"><i class="on"></i><i></i><i></i><i></i></div>
+
+    <div class="game-block">
+      <div class="sec-head"><span class="sec-title" onclick="goView('casino')">Popular <i class="fa-solid fa-chevron-right" style="font-size:12px;color:var(--muted)"></i></span><div class="sec-arrows"><button class="arr-btn" onclick="scrollEl('homePop',-220)">‹</button><button class="arr-btn" onclick="scrollEl('homePop',220)">›</button></div></div>
+      <div class="g-scroll" id="homePop"></div>
+    </div>
+
+    <div class="game-block">
+      <div class="sec-head"><span class="sec-title" onclick="goView('casino')">All games <i class="fa-solid fa-chevron-right" style="font-size:12px;color:var(--muted)"></i></span><div class="sec-arrows"><button class="arr-btn" onclick="scrollEl('homeAll',-220)">‹</button><button class="arr-btn" onclick="scrollEl('homeAll',220)">›</button></div></div>
+      <div class="g-scroll" id="homeAll"></div>
+    </div>
+
+    <div class="game-block">
+      <div class="sec-head"><span class="sec-title" onclick="goView('casino')">ZUME games <i class="fa-solid fa-chevron-right" style="font-size:12px;color:var(--muted)"></i></span><div class="sec-arrows"><button class="arr-btn" onclick="scrollEl('homeZume',-220)">‹</button><button class="arr-btn" onclick="scrollEl('homeZume',220)">›</button></div></div>
+      <div class="g-scroll" id="homeZume"></div>
+    </div>
+
+    <div class="hd-banner-4k" onclick="goView('casino')">
+      <span class="hd-tag">4K ULTRA HD</span>
+      <h3>ZUME GAMES ARENA</h3>
+      <p>Crystal-clear graphics, instant crash rounds & 81+ games</p>
+    </div>
+
+    <div class="sec-head"><span class="sec-title">Starting soon</span><button class="ptab" style="padding:5px 10px;font-size:11.5px;" onclick="openDrawer('bonusModal')">Gift ›</button></div>
+    <div class="t-scroll">
+      <div class="t-card" onclick="openDrawer('bonusModal')" style="cursor:pointer;">
+        <div>
+          <span class="t-badge">Starting soon</span>
+          <h4>New Year Rush: Day 27</h4>
+          <div class="t-prize">4K USDT</div>
+          <div class="t-timer">Starts in<strong class="live-countdown" data-sec="244072">2d : 47 : 52</strong></div>
+        </div>
+        <img class="t-gift-photo" src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=400&q=85" onerror="this.src='gift.jpg'" alt="Gift" />
       </div>
-      <div id="authLoginForm" style="display:none;flex-direction:column;gap:9px;">
-        <label style="font-size:12px;font-weight:700;">Phone</label>
-        <input id="loginPhone" class="form-ctrl" placeholder="+251 9XXXXXXXX" value="09" maxlength="10" inputmode="numeric" />
-        <label style="font-size:12px;font-weight:700;">Password</label>
-        <input id="loginPass" type="password" class="form-ctrl" placeholder="Min 6 characters" />
-        <button type="button" class="btn-lime" onclick="doLogin()">Log In</button>
-      </div>
-      <div id="authRegForm" style="display:flex;flex-direction:column;gap:9px;">
-        <label style="font-size:12px;font-weight:700;">Phone (+251)</label>
-        <input id="regPhone" class="form-ctrl" placeholder="09XXXXXXXX" value="09" maxlength="10" inputmode="numeric" />
-        <label style="font-size:12px;font-weight:700;">Password (Min 6 chars)</label>
-        <input id="regPass" type="password" class="form-ctrl" placeholder="Enter password" />
-        <label style="font-size:12px;font-weight:700;">Confirm Password</label>
-        <input id="regPass2" type="password" class="form-ctrl" placeholder="Confirm password" />
-        <label style="font-size:11px;display:flex;gap:6px;align-items:center;"><input type="checkbox" id="ageChk" checked /> I am over 18 and agree to Terms & Privacy Policy</label>
-        <button type="button" class="btn-lime" onclick="doRegister()">Create Account</button>
+      <div class="t-card" onclick="openDrawer('bonusModal')" style="cursor:pointer;">
+        <div>
+          <span class="t-badge">Starting soon</span>
+          <h4>ZUME Weekly Drop</h4>
+          <div class="t-prize">2500K USDT</div>
+          <div class="t-timer">Starts in<strong class="live-countdown" data-sec="244072">2d : 47 : 52</strong></div>
+        </div>
+        <img class="t-gift-photo" src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=400&q=85" onerror="this.src='gift.jpg'" alt="Gift" />
       </div>
     </div>
-  </div>
 
-  <!-- Betslip Modal -->
-  <div class="modal-bg" id="betslipModal" onclick="if(event.target===this)this.classList.remove('open')">
-    <div class="auth-box" style="background:#fff;color:#0f172a;">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong style="font-size:16px;">Betslip (<span id="bsModalCount">0</span>)</strong>
-        <button type="button" onclick="document.getElementById('betslipModal').classList.remove('open')" style="background:none;border:none;font-size:18px;cursor:pointer;">✕</button>
+    <div class="crypto-box" onclick="goView('freemoney')">
+      <div class="crypto-left">
+        <div class="crypto-coin">Z</div>
+        <div><strong style="font-size:14px;">ZUME Crypto (ZUME)</strong><div style="font-size:12px;color:var(--green);">USDT 0.02494 +2.39%</div></div>
       </div>
-      <div id="bsItems" style="max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;"></div>
-      <div style="display:flex;justify-content:space-between;font-weight:900;font-size:14px;"><span>TOTAL ODDS:</span><span id="bsTotalOdds">1.00</span></div>
-      <input type="number" id="bsStake" class="form-ctrl" value="50" min="10" placeholder="Stake (ETB)" />
-      <button type="button" class="btn-green" onclick="placeSlip()">Place Bet</button>
-      <button type="button" onclick="clearSlip()" style="background:#f1f5f9;border:1px solid #cbd5e1;border-radius:8px;padding:8px;font-weight:800;cursor:pointer;">Clear All</button>
+      <i class="fa-solid fa-chevron-right" style="color:var(--muted)"></i>
     </div>
-  </div>
 
-  <!-- Profile Drawer -->
-  <div class="drawer-bg" id="menuDrawer" onclick="if(event.target===this)this.classList.remove('open')">
-    <div class="drawer-panel">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong>Menu</strong>
-        <button type="button" onclick="document.getElementById('menuDrawer').classList.remove('open')" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">✕</button>
+    <div id="homeFooter"></div>
+  </section>
+
+  <!-- CASINO -->
+  <section class="view" id="view-casino">
+    <div class="pill-tabs">
+      <button class="ptab active" onclick="goView('casino')">Lobby</button>
+      <button class="ptab" onclick="scrollToId('cQuick')">Quick games</button>
+      <button class="ptab" onclick="scrollToId('cPop')">Popular</button>
+      <button class="ptab" onclick="scrollToId('cSlots')">Slots</button>
+    </div>
+
+    <div class="banner-carousel" id="casinoBannerCarousel" onscroll="syncDots('casinoDots',this)">
+      <div class="b-slide"><img src="banner1.jpg" onerror="this.style.display='none'" /><div class="b-slide-overlay"><h3>DELULU & TOP PROVIDERS</h3><p>Play verified hits on ZUME</p></div></div>
+      <div class="b-slide"><img src="banner2.jpg" onerror="this.style.display='none'" /><div class="b-slide-overlay"><h3>CASINO BONUS</h3><p>100% Bonus up to 2,500 ETB</p></div></div>
+      <div class="b-slide"><img src="banner3.jpg" onerror="this.style.display='none'" /><div class="b-slide-overlay"><h3>BIG WINS DAILY</h3><p>Instant Telebirr Payouts</p></div></div>
+      <div class="b-slide"><img src="banner4.jpg" onerror="this.style.display='none'" /><div class="b-slide-overlay"><h3>ONLY ON ZUME</h3><p>Exclusive Crash & Slots</p></div></div>
+    </div>
+    <div class="dots-row" id="casinoDots"><i class="on"></i><i></i><i></i><i></i></div>
+
+    <div class="search-box"><i class="fa-solid fa-magnifying-glass" style="color:var(--muted)"></i><input placeholder="Game and provider search" oninput="filterCasino(this.value)" /></div>
+    <div id="casinoSections"></div>
+    <div id="casinoFooter"></div>
+  </section>
+
+  <!-- FREE MONEY -->
+  <section class="view" id="view-freemoney">
+    <div class="pill-tabs">
+      <button class="ptab active">LUCKY DRIVE</button>
+      <button class="ptab">ZUME Points</button>
+      <button class="ptab">Social media</button>
+    </div>
+    <div class="fm-hero-img">
+      <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1080&q=85" onerror="this.src='banner1.jpg'" />
+      <div class="fm-hero-ov">
+        <div style="font-size:11.5px;color:#fbbf24;font-weight:900;">1M USDT NEW YEAR RUSH</div>
+        <h2>100% DEPOSIT BONUS UP TO 2,500 ETB</h2>
+        <p>Lamborghini Urus SE Draw • 350 Free Spins • Instant Telebirr</p>
+        <button class="btn-blue" onclick="goView('deposit')">Claim Bonus & Deposit</button>
       </div>
+    </div>
+    <div id="fmFooter"></div>
+  </section>
+
+  <!-- SPORTS -->
+  <section class="view" id="view-sports">
+    <div class="pill-tabs" id="spTopTabs">
+      <button class="ptab active" onclick="setSpTab('Top', this)">Top</button>
+      <button class="ptab" onclick="setSpTab('Live', this)">Live</button>
+      <button class="ptab" onclick="setSpTab('Upcoming', this)">Upcoming</button>
+      <button class="ptab" onclick="setSpTab('Top Bets', this)">Top Bets</button>
+      <button class="ptab" onclick="setSpTab('Esports', this)">Esports</button>
+      <button class="ptab" onclick="setSpTab('Bet History', this)">Bet History</button>
+    </div>
+    <div class="league-badge-row" id="leagueBadges"></div>
+    <div class="sport-cat-row" id="spCatRow"></div>
+    <div class="pill-tabs" id="spTimeRow">
+      <button class="ptab active" onclick="setSpTime('All', this)">All</button>
+      <button class="ptab" onclick="setSpTime('Live', this)">Live</button>
+      <button class="ptab" onclick="setSpTime('1h', this)">1h</button>
+      <button class="ptab" onclick="setSpTime('2h', this)">2h</button>
+    </div>
+    <div id="sportsContent"></div>
+    <div id="sportsFooter"></div>
+  </section>
+
+  <!-- REGISTER -->
+  <section class="view" id="view-register">
+    <div class="form-card">
+      <h2 style="margin-bottom:14px;">Registration</h2>
+      <label class="ctrl-label">Currency</label>
+      <select class="ctrl"><option>ETB — Ethiopian birr</option><option>USD</option></select>
+      <label class="ctrl-label">Phone number</label>
+      <div class="phone-row">
+        <span class="et-prefix">
+          <img class="et-flag-img" src="https://flagcdn.com/w40/et.png" alt="ET" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block'" />
+          <span class="et-flag-fb" style="display:none"></span>
+          +251
+        </span>
+        <input id="rPhone" placeholder="9X XXX XXXX" maxlength="10" />
+      </div>
+      <label class="ctrl-label">Email</label>
+      <input id="rEmail" type="email" class="ctrl" placeholder="Email" />
+      <label class="ctrl-label">Password (At least 8 characters)</label>
+      <input id="rPass" type="password" class="ctrl" placeholder="Password" />
+      <button class="btn-blue" onclick="doRegister()">Register</button>
+      <div class="social-reg-grid">
+        <button type="button" class="soc-reg-btn" onclick="doSocialReg('Google')"><i class="fa-brands fa-google"></i></button>
+        <button type="button" class="soc-reg-btn" onclick="doSocialReg('Telegram')"><i class="fa-brands fa-telegram"></i></button>
+        <button type="button" class="soc-reg-btn" onclick="doSocialReg('Steam')"><i class="fa-brands fa-steam"></i></button>
+        <button type="button" class="soc-reg-btn" onclick="doSocialReg('Wallet')"><i class="fa-solid fa-wallet"></i></button>
+        <button type="button" class="soc-reg-btn" onclick="doSocialReg('Shield')"><i class="fa-solid fa-shield-halved"></i></button>
+      </div>
+      <div style="text-align:center;margin-top:14px;font-size:13px;color:var(--muted);">Already have an account? <a style="color:var(--blue);cursor:pointer;font-weight:700;" onclick="goView('login')">Log in</a></div>
+    </div>
+  </section>
+
+  <!-- POST-REGISTER FULL FOOTBALL BONUS PAGE -->
+  <section class="view" id="view-regBonus">
+    <div class="reg-bonus-full">
+      <div class="football-stage">
+        <img src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=900&q=80" onerror="this.src='banner3.jpg'" />
+      </div>
+      <div style="text-align:center;padding:18px 8px;">
+        <div style="font-size:12px;color:#86efac;font-weight:800;letter-spacing:1px;">FOOTBALL WELCOME OFFER</div>
+        <h1 style="font-size:28px;font-weight:900;margin:8px 0;">100% BONUS UP TO 2,500 ETB</h1>
+        <p style="font-size:13px;color:#cbd5e1;margin-bottom:18px;">Match-day boost unlocked. Deposit via Telebirr to activate.</p>
+        <button class="btn-lime" onclick="goView('deposit')">Deposit Now</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOGIN -->
+  <section class="view" id="view-login">
+    <div class="form-card">
+      <h2 style="margin-bottom:14px;">Log in to ZUME</h2>
+      <label class="ctrl-label">Phone or Email</label>
+      <input id="lPhone" class="ctrl" placeholder="+251 9XXXXXXXX or email" />
+      <label class="ctrl-label">Password</label>
+      <input id="lPass" type="password" class="ctrl" placeholder="Password" />
+      <button class="btn-blue" onclick="doLogin()">Log in</button>
+    </div>
+  </section>
+
+  <!-- DEPOSIT -->
+  <section class="view" id="view-deposit">
+    <div class="form-card">
+      <h2 style="margin-bottom:6px;">Deposit</h2>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">Select Telebirr</p>
+      <div class="tele-only-btn" onclick="openTeleAmountStep()">
+        <img src="telebirr.jpg" alt="Telebirr" onerror="this.outerHTML='<strong style=&quot;color:#00a8e8;font-size:22px;&quot;>telebirr</strong>'" />
+      </div>
+      <div id="teleAmountPanel" class="hidden">
+        <label class="ctrl-label">Select Amount (ETB)</label>
+        <div class="amt-grid">
+          <button type="button" class="amt-chip active" onclick="pickDepAmt(1500,this)">1,500</button>
+          <button type="button" class="amt-chip" onclick="pickDepAmt(2500,this)">2,500</button>
+          <button type="button" class="amt-chip" onclick="pickDepAmt(4000,this)">4,000</button>
+          <button type="button" class="amt-chip" onclick="pickDepAmt(10000,this)">10,000</button>
+          <button type="button" class="amt-chip" onclick="pickDepAmt(15000,this)">15,000</button>
+        </div>
+        <label class="ctrl-label">Or enter custom Amount (ETB)</label>
+        <input id="depPickInput" type="number" class="ctrl" value="1500" min="100" max="50000" />
+        <button type="button" class="btn-blue" onclick="goTeleP2P()">Deposit</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEPOSIT P2P PAGE -->
+  <section class="view" id="view-depositP2P">
+    <div class="p2p-wrap">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <button onclick="goView('deposit')" style="background:none;border:none;font-size:18px;font-weight:800;cursor:pointer;">‹ Back</button>
+        <strong>Telebirr P2P</strong>
+        <span style="font-size:12px;color:#6b7280;">19:46</span>
+      </div>
+      <div class="p2p-box">
+        <div style="font-size:12px;color:#6b7280;">Agent Name</div>
+        <div style="font-size:18px;font-weight:900;color:#0075ff;margin-bottom:10px;">AZEMERAW</div>
+        <div style="font-size:12px;color:#6b7280;">1. Copy Mobile number</div>
+        <div class="p2p-num">
+          <span>0979377185</span>
+          <i class="fa-regular fa-copy" style="color:#0075ff;cursor:pointer;" onclick="copyTxt('0979377185')"></i>
+        </div>
+        <label style="display:block;font-size:12px;font-weight:700;color:#374151;margin-top:8px;">Payment Amount (ETB)</label>
+        <input id="depAmt" type="number" value="1500" style="width:100%;padding:12px;border:1px solid #d1d5db;border-radius:10px;font-size:16px;font-weight:800;margin:6px 0 10px;" />
+        <label style="display:block;font-size:12px;font-weight:700;color:#374151;">Transaction number (e.g. FT26361A1B2C)</label>
+        <input id="depTx" placeholder="Enter Telebirr Transaction ID" style="width:100%;padding:12px;border:1px solid #d1d5db;border-radius:10px;font-size:15px;margin:6px 0 10px;" />
+        <div id="txStatus" class="tx-status"></div>
+        <button class="btn-lime" onclick="confirmDeposit()">Confirm</button>
+      </div>
+      <div style="font-size:12px;color:#4b5563;line-height:1.5;">
+        2. Send Money to <strong>0979377185</strong> (AZEMERAW) via Telebirr.<br/>
+        3. Enter a valid single-use transaction ID (8-20 alphanumeric characters).
+      </div>
+    </div>
+  </section>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bot-nav">
+    <button class="bnav" onclick="openDrawer('menuDrawer')"><i class="fa-solid fa-bars"></i><span>Menu</span></button>
+    <button class="bnav active" onclick="goView('home')"><i class="fa-solid fa-house"></i><span>Home</span></button>
+    <button class="bnav" onclick="goView('casino')"><i class="fa-solid fa-spade"></i><span>Casino</span></button>
+    <button class="bnav" onclick="goView('freemoney')"><i class="fa-solid fa-circle-dollar-to-slot"></i><span>Free money</span></button>
+    <button class="bnav" onclick="goView('sports')"><span class="nav-ball-dot"><i class="fa-regular fa-futbol"></i></span><span>Sports</span></button>
+  </nav>
+</div>
+
+<!-- REAL GIFT PHOTO FLOATING BUTTON -->
+<button class="float-bonus" onclick="openDrawer('bonusModal')" title="Bonus Gift">
+  <img src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=400&q=85" onerror="this.src='gift.jpg'" alt="Gift" />
+</button>
+
+<!-- MENU DRAWER -->
+<div class="overlay" id="menuDrawer">
+  <div class="drawer">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
       <div style="display:flex;align-items:center;gap:10px;">
-        <div style="width:42px;height:42px;border-radius:50%;background:var(--green-bright);color:#052e16;display:flex;align-items:center;justify-content:center;font-weight:900;">90</div>
-        <div><div style="font-weight:900;" id="drawerUserPhone">Guest</div><div style="font-size:11.5px;opacity:0.85;">Agent: eselimen chay (0990791985)</div></div>
+        <div class="prof-btn"><i class="fa-solid fa-user"></i></div>
+        <div><strong id="mUser">ZUME Player</strong><div style="font-size:11.5px;color:var(--muted);">ID 371335767</div></div>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <button type="button" class="btn-lime" onclick="openWalletTab('deposit')">Deposit</button>
-        <button type="button" class="h-btn h-btn-login" onclick="openWalletTab('withdraw')">Withdraw</button>
-      </div>
-      <div style="background:rgba(255,255,255,0.1);border-radius:10px;padding:12px;">
-        <div style="font-size:11px;opacity:0.8;">TOTAL BALANCE</div>
-        <div style="font-size:22px;font-weight:900;" id="drawerBal">ETB 0.00</div>
-      </div>
-      <div class="menu-group">
-        <button type="button" class="menu-item" onclick="openWalletTab('requests')"><span><i class="fa-solid fa-clock-rotate-left"></i> Account History</span><span>›</span></button>
-        <button type="button" class="menu-item" onclick="openWalletTab('deposit')"><span><i class="fa-solid fa-user"></i> Profile</span><span>›</span></button>
-        <button type="button" class="menu-item" onclick="openBetHistory()"><span><i class="fa-solid fa-receipt"></i> Bet History</span><span>›</span></button>
-        <button type="button" class="menu-item" onclick="goView('games')"><span><i class="fa-solid fa-trophy"></i> My Jackpots</span><span>›</span></button>
-        <button type="button" class="menu-item" onclick="openTelegramSupport()"><span><i class="fa-solid fa-envelope"></i> Messages (Telegram)</span><span>›</span></button>
-        <button type="button" class="menu-item" onclick="goView('promo')"><span><i class="fa-solid fa-gift"></i> Bonus</span><span>›</span></button>
-      </div>
-      <div class="menu-group">
-        <div class="menu-item" style="cursor:default;">
-          <span><i class="fa-solid fa-globe"></i> Language</span>
-          <span style="color:var(--green-bright);font-weight:900;">English</span>
-        </div>
-        <button type="button" class="menu-item" onclick="openTelegramSupport()"><span><i class="fa-solid fa-comments"></i> Live Chat</span><span>›</span></button>
-      </div>
-      <button type="button" class="menu-item" style="background:rgba(239,68,68,0.2);border-radius:10px;color:#fecaca;" onclick="doLogout()"><span><i class="fa-solid fa-right-from-bracket"></i> Sign Out</span><span>→</span></button>
+      <button onclick="closeDrawer('menuDrawer')" style="background:none;border:none;color:#fff;font-size:22px;cursor:pointer;">✕</button>
+    </div>
+    <div class="m-row" style="background:linear-gradient(120deg,#1d4e3e,#153243);" onclick="closeDrawer('menuDrawer');goView('freemoney')"><span class="ml"><i class="fa-solid fa-sack-dollar" style="color:var(--green)"></i>Free money</span><i class="fa-solid fa-chevron-right"></i></div>
+    <div class="m-row" onclick="closeDrawer('menuDrawer');goView('freemoney')"><span class="ml"><i class="fa-solid fa-coins" style="color:#fbbf24"></i>ZUME Token (0.0249 +2.39%)</span></div>
+    <div class="m-row" onclick="closeDrawer('menuDrawer');goView('casino')"><span class="ml"><i class="fa-solid fa-spade"></i>Casino</span><i class="fa-solid fa-chevron-down"></i></div>
+    <div class="m-row" onclick="closeDrawer('menuDrawer');goView('sports')"><span class="ml"><i class="fa-regular fa-futbol"></i>Sports</span><i class="fa-solid fa-chevron-down"></i></div>
+    <div class="m-row" onclick="closeDrawer('menuDrawer');goView('sports')"><span class="ml"><i class="fa-solid fa-chart-line"></i>Markets</span></div>
+    <div class="m-row" onclick="closeDrawer('menuDrawer');goView('sports')"><span class="ml"><i class="fa-solid fa-wave-square"></i>Betwave</span></div>
+    <div class="m-row" onclick="closeDrawer('menuDrawer');openDrawer('bonusModal')"><span class="ml"><i class="fa-solid fa-gift"></i>Bonuses</span></div>
+    <div class="m-row" onclick="closeDrawer('menuDrawer');goView('freemoney')"><span class="ml"><i class="fa-solid fa-trophy"></i>VIP loyalty program</span></div>
+    <div class="m-row" onclick="closeDrawer('menuDrawer');goView('freemoney')"><span class="ml"><i class="fa-solid fa-crown"></i>VIP club</span></div>
+    <div class="m-row" onclick="showToast('ZUME for iOS — 200 Points bonus')"><span class="ml"><i class="fa-brands fa-apple"></i>ZUME for iOS</span><i class="fa-solid fa-chevron-right"></i></div>
+    <div style="display:flex;gap:8px;margin:12px 0;">
+      <div class="ft-soc" onclick="window.open('https://t.me/SupportAccount','_blank')"><i class="fa-brands fa-whatsapp"></i></div>
+      <div class="ft-soc" onclick="window.open('https://t.me/SupportAccount','_blank')"><i class="fa-brands fa-telegram"></i></div>
+      <div class="ft-soc"><i class="fa-brands fa-instagram"></i></div>
+      <select class="ctrl" style="margin:0;flex:1;padding:8px;" onchange="showToast('Language: ' + this.value)">
+        <option>EN</option><option>AM (አማርኛ)</option><option>AR (العربية)</option><option>FR</option>
+      </select>
+    </div>
+    <div class="m-row" onclick="window.open('https://t.me/SupportAccount','_blank')"><span class="ml"><i class="fa-solid fa-headset" style="color:var(--blue)"></i>Support 24/7</span><span style="background:var(--bg-deep);padding:3px 8px;border-radius:6px;font-size:11px;">Telegram</span></div>
+  </div>
+</div>
+
+<!-- BONUS MODAL -->
+<div class="overlay" id="bonusModal" onclick="if(event.target===this)closeDrawer('bonusModal')">
+  <div class="modal-card">
+    <img class="modal-photo" src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1080&q=85" onerror="this.src='banner3.jpg'" />
+    <h2 style="font-size:21px;font-weight:900;margin-bottom:6px;">100% BONUS UP TO 2,500 ETB</h2>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Claim your welcome sports bonus and deposit via Telebirr.</p>
+    <button class="btn-blue" onclick="closeDrawer('bonusModal');goView('deposit')">Claim Bonus</button>
+  </div>
+</div>
+
+<!-- GAME STAGE -->
+<div class="game-stage" id="gameStage">
+  <div class="game-stage-bar">
+    <div><strong id="stageTitle">Game</strong> • <span id="stageBal" style="color:var(--lime);font-weight:800;">Br 0.00</span></div>
+    <div class="stage-actions">
+      <button class="stage-btn" style="background:#334155" onclick="roundBet(50)">Bet 50</button>
+      <button class="stage-btn" style="background:#16a34a" onclick="roundWin(100)">Win +100</button>
+      <button class="stage-btn" style="background:#dc2626" onclick="roundLoss(50)">Loss -50</button>
+      <button class="stage-btn" style="background:var(--blue)" onclick="closeGame()">EXIT</button>
     </div>
   </div>
+  <iframe id="gameFrame" src="about:blank" allowfullscreen></iframe>
+</div>
 
-  <div class="app-shell">
-    <!-- Top Header -->
-    <header class="top-header">
-      <div class="brand-wrap" onclick="goHomeWithSplash()">
-        <img src="logo.jpg" class="brand-logo-img" alt="SiniBET" />
-        <div class="brand-name">SiniBET</div>
+<div id="toast" class="toast hidden"></div>
+
+<script>
+  const KEY = "zume_app_v10";
+  let state = { loggedIn:false, phone:"", email:"", balance:0, usedTx:[], bets:[] };
+  try { const r = localStorage.getItem(KEY); if (r) state = Object.assign(state, JSON.parse(r)); } catch(_){}
+
+  const BASE_41 = [
+    {t:"Aviator",f:"aviator",i:"game1.jpg"},{t:"Keno",f:"keno",i:"game2.jpg"},{t:"Bingo",f:"bingo",i:"game3.jpg"},
+    {t:"Roulette",f:"roulette 1",i:"game4.jpg"},{t:"Megablock",f:"megablock",i:"game5.jpg"},{t:"Aviamaster",f:"aviamaster",i:"game6.jpg"},
+    {t:"Aviator Crash",f:"aviatorcrach",i:"game7.jpg"},{t:"Hamster",f:"hamster",i:"game8.jpg"},{t:"Mines JS",f:"mines js",i:"game9.jpg"},
+    {t:"Pengu",f:"pengu",i:"game10.jpg"},{t:"Twist",f:"twist",i:"game11.jpg"},{t:"Wheel",f:"wheel",i:"game12.jpg"},
+    {t:"Cards",f:"cards",i:"game13.jpg"},{t:"Fish Road",f:"fishroad",i:"game14.jpg"},{t:"Mines",f:"mines",i:"game15.jpg"},
+    {t:"Penalty",f:"penalty",i:"game16.jpg"},{t:"Chicken Road",f:"chickenroad",i:"game17.jpg"},{t:"Bingo 1",f:"bingo 1",i:"game18.jpg"},
+    {t:"Cards 2",f:"cards2",i:"game19.jpg"},{t:"Car Game",f:"cargame",i:"game20.jpg"},{t:"Chicken 2",f:"chicken2",i:"game21.jpg"},
+    {t:"Chicken 3",f:"chicken3",i:"game22.jpg"},{t:"Chicken 4",f:"chicken4",i:"game23.jpg"},{t:"Chicken 5",f:"chicken5",i:"game24.jpg"},
+    {t:"Chicken 6",f:"chicken6",i:"game25.jpg"},{t:"Chicken 7",f:"chicken7",i:"game26.jpg"},{t:"Chicken 8",f:"chicken8",i:"game27.jpg"},
+    {t:"Double",f:"double",i:"game28.jpg"},{t:"Helo",f:"helo",i:"game29.jpg"},{t:"Hit Slot",f:"hitslot",i:"game30.jpg"},
+    {t:"Jumper",f:"jumper",i:"game31.jpg"},{t:"Mine Slot",f:"mineslot",i:"game32.jpg"},{t:"Multi Hot",f:"multihot",i:"game33.jpg"},
+    {t:"Multiplier",f:"multiplier",i:"game34.jpg"},{t:"Plinko",f:"plinko",i:"game35.jpg"},{t:"Roulette 2",f:"roulette2",i:"game36.jpg"},
+    {t:"Roulette 3",f:"roulette3",i:"game37.jpg"},{t:"Stars",f:"stars",i:"game38.jpg"},{t:"Tower",f:"tower",i:"game39.jpg"},
+    {t:"Trump",f:"trump",i:"game40.jpg"},{t:"Won",f:"won",i:"game41.jpg"}
+  ];
+  const GAMES_81 = BASE_41.concat(BASE_41.slice(0,40));
+
+  const LEAGUES_10 = [
+    ["Spain ACB","https://flagcdn.com/w80/es.png","#ea580c","ACB"],
+    ["France Pro A","https://flagcdn.com/w80/fr.png","#2563eb","LNB"],
+    ["Italy Lega A","https://flagcdn.com/w80/it.png","#1d4ed8","LBA"],
+    ["Turkey BSL","https://flagcdn.com/w80/tr.png","#dc2626","BSL"],
+    ["German BBL","https://flagcdn.com/w80/de.png","#d97706","BBL"],
+    ["Premier League","https://flagcdn.com/w80/gb.png","#7e22ce","EPL"],
+    ["La Liga","https://flagcdn.com/w80/es.png","#e11d48","LAL"],
+    ["Serie A","https://flagcdn.com/w80/it.png","#0284c7","SER"],
+    ["Bundesliga","https://flagcdn.com/w80/de.png","#be123c","BUN"],
+    ["NBA","https://flagcdn.com/w80/us.png","#1e3a8a","NBA"]
+  ];
+
+  const SPORT_BALL_PHOTOS = {
+    Football: "https://images.unsplash.com/photo-1575361204480-aadea25e6e68?auto=format&fit=crop&w=240&q=85",
+    Basketball: "https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=240&q=85",
+    Tennis: "https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?auto=format&fit=crop&w=240&q=85",
+    "Ice Hockey": "https://images.unsplash.com/photo-1515703407324-5f753afd8be8?auto=format&fit=crop&w=240&q=85",
+    Esports: "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=240&q=85"
+  };
+
+  const TAB_PAIRS = {
+    Top: [
+      ["Arsenal","Man City"],["Liverpool","Chelsea"],["Barcelona","Real Madrid"],["Bayern Munich","Dortmund"],["Inter Milan","AC Milan"],
+      ["PSG","Lyon"],["Napoli","Juventus"],["Atletico Madrid","Sevilla"],["Tottenham","Newcastle"],["Porto","Benfica"],
+      ["Ajax","PSV"],["Celtic","Rangers"],["Leipzig","Leverkusen"],["Monaco","Marseille"],["Roma","Lazio"],
+      ["Valencia","Villarreal"],["Aston Villa","Brighton"],["Sporting","Braga"],["Feyenoord","AZ"],["Galatasaray","Fenerbahce"]
+    ],
+    Live: [
+      ["Al Hilal","Al Nassr"],["Flamengo","Palmeiras"],["River Plate","Boca Juniors"],["LAFC","Inter Miami"],["Club America","Tigres"],
+      ["Gamba Osaka","Yokohama"],["Al Ahly","Zamalek"],["Wydad","Raja"],["Mamelodi","Orlando"],["Kaizer","SuperSport"],
+      ["Copenhagen","Malmo"],["Basel","Zurich"],["Salzburg","Sturm"],["Club Brugge","Anderlecht"],["Dinamo","Hajduk"],
+      ["Crvena Zvezda","Partizan"],["Olympiacos","Panathinaikos"],["AEK","PAOK"],["Sparta","Slavia"],["Legia","Lech"]
+    ],
+    Upcoming: [
+      ["Bournemouth","Fulham"],["Brentford","Crystal Palace"],["Wolves","Everton"],["West Ham","Nottingham"],["Getafe","Mallorca"],
+      ["Girona","Osasuna"],["Bologna","Fiorentina"],["Torino","Udinese"],["Augsburg","Mainz"],["Hoffenheim","Freiburg"],
+      ["Lille","Nice"],["Rennes","Strasbourg"],["Al Ittihad","Al Shabab"],["Botafogo","Fluminense"],["Cruzeiro","Gremio"],
+      ["Toluca","Monterrey"],["Pachuca","Cruz Azul"],["Toronto","LA Galaxy"],["Seattle","Portland"],["Vancouver","Montreal"]
+    ],
+    "Top Bets": [
+      ["Real Madrid","Man City"],["Bayern Munich","Barcelona"],["Arsenal","Liverpool"],["Inter Milan","PSG"],["Juventus","Atletico Madrid"],
+      ["AC Milan","Dortmund"],["Chelsea","Napoli"],["Leverkusen","Porto"],["Benfica","Ajax"],["Sevilla","Roma"],
+      ["Lyon","Lazio"],["Brighton","Valencia"],["Villarreal","Monaco"],["Marseille","Sporting"],["Feyenoord","Galatasaray"],
+      ["Fenerbahce","Celtic"],["Rangers","Salzburg"],["Brugge","Olympiacos"],["PSV","Newcastle"],["Aston Villa","Tottenham"]
+    ],
+    Esports: [
+      ["Natus Vincere","FaZe Clan"],["G2 Esports","Team Vitality"],["MOUZ","Spirit"],["Cloud9","Liquid"],["Astralis","HEROIC"],
+      ["OG","Tundra"],["Falcons","BetBoom"],["Entity","Shopify"],["T1","Gen.G"],["G2 LoL","Fnatic"],
+      ["DRX","KT Rolster"],["BDS","MAD Lions"],["ENCE","BIG"],["Complexity","FURIA"],["NIP","fnatic CS"],
+      ["Aurora","9Pandas"],["VP","GamerLegion"],["Monte","APEKS"],["Execration","BOOM"],["Blacklist","Talon"]
+    ]
+  };
+
+  const TIME_OFFSET = { All: 0, Live: 4, "1h": 8, "2h": 12 };
+
+  const LOGO_POOL = [
+    "https://a.espncdn.com/i/teamlogos/soccer/500/359.png","https://a.espncdn.com/i/teamlogos/soccer/500/382.png",
+    "https://a.espncdn.com/i/teamlogos/soccer/500/364.png","https://a.espncdn.com/i/teamlogos/soccer/500/86.png",
+    "https://a.espncdn.com/i/teamlogos/soccer/500/83.png","https://a.espncdn.com/i/teamlogos/soccer/500/132.png",
+    "https://a.espncdn.com/i/teamlogos/soccer/500/363.png","https://a.espncdn.com/i/teamlogos/soccer/500/106.png"
+  ];
+
+  const FOOTER_HTML = `
+    <div class="site-footer">
+      <div class="ft-card" onclick="showToast('ZUME for iOS — 200 Points bonus')"><div><h4>ZUME for iOS ›</h4><p>200 Points for installing the app</p></div><i class="fa-brands fa-apple" style="font-size:28px;"></i></div>
+      <div class="ft-card" onclick="window.open('https://t.me/SupportAccount','_blank')"><div><h4>Support 24/7 ›</h4><p>Contact us on Telegram</p></div><i class="fa-brands fa-telegram" style="font-size:28px;color:var(--blue);"></i></div>
+      <div class="ft-socials">
+        <div class="ft-soc" onclick="window.open('https://t.me/SupportAccount','_blank')"><i class="fa-brands fa-whatsapp"></i></div>
+        <div class="ft-soc" onclick="window.open('https://t.me/SupportAccount','_blank')"><i class="fa-brands fa-telegram"></i></div>
+        <div class="ft-soc"><i class="fa-brands fa-instagram"></i></div>
+        <div class="ft-soc"><i class="fa-brands fa-facebook-f"></i></div>
+        <div class="ft-soc"><i class="fa-brands fa-x-twitter"></i></div>
+        <div class="ft-soc"><i class="fa-brands fa-discord"></i></div>
       </div>
-      <div class="header-actions" id="guestActions">
-        <button type="button" class="h-btn h-btn-login" onclick="openAuth('login')">Log In</button>
-        <button type="button" class="h-btn h-btn-reg" onclick="openAuth('register')">Sign Up</button>
-        <button type="button" class="h-icon-btn" onclick="openAuth('login')"><i class="fa-solid fa-user"></i></button>
+      <div class="ft-bottom">
+        <div class="qr-badge"><i class="fa-solid fa-qrcode" style="font-size:24px;"></i><div><div>GAMECHECK</div><div style="font-size:9px;color:#16a34a;">VERIFIED</div></div></div>
+        <div><strong>18+</strong> © 2026 ZUME</div>
       </div>
-      <div class="header-actions" id="userActions" style="display:none;">
-        <div class="wallet-pill show">
-          <span id="hdrBal">ETB 0.00</span>
-          <button type="button" class="wallet-plus" onclick="openWalletTab('deposit')">+</button>
-        </div>
-        <button type="button" class="h-icon-btn" onclick="goView('promo')"><i class="fa-solid fa-gift"></i></button>
-        <button type="button" class="h-icon-btn" onclick="openMenuDrawer()"><i class="fa-solid fa-user"></i></button>
-      </div>
-    </header>
-
-    <!-- Main Top Tabs -->
-    <nav class="sub-nav">
-      <button type="button" class="sub-tab active" onclick="goHomeWithSplash()">SPORT</button>
-      <button type="button" class="sub-tab" onclick="goView('sport')">UPCOMING</button>
-      <button type="button" class="sub-tab" onclick="goView('live')">LIVE</button>
-      <button type="button" class="sub-tab" onclick="goView('games')">JACKPOT</button>
-      <button type="button" class="sub-tab" onclick="launchGame('aviator','Aviator')">AVIATOR</button>
-      <button type="button" class="sub-tab" onclick="launchGame('multihot','Multi Hot')">MULTI HOT</button>
-      <button type="button" class="sub-tab" onclick="goView('games')">SPECIAL GAMES</button>
-      <button type="button" class="sub-tab" onclick="goView('promo')">RACE</button>
-      <button type="button" class="sub-tab" onclick="goView('promo')">PROMOTION</button>
-    </nav>
-
-    <!-- HOME VIEW -->
-    <main class="view active" id="view-home">
-      <div class="sport-strip" id="sportStrip"></div>
-      <div class="banner-wrap">
-        <div class="banner-track">
-          <div class="banner-card" onclick="goView('promo')">
-            <img src="banner1.jpg" alt="Banner 1" />
-            <button type="button" class="banner-cta">PLAY NOW</button>
-          </div>
-          <div class="banner-card" onclick="goView('promo')">
-            <img src="banner2.jpg" alt="Banner 2" />
-            <button type="button" class="banner-cta">CLAIM NOW</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="sec-bar"><span>••• Top Matches</span></div>
-      <div class="top-matches-row" id="topMatchesRow"></div>
-
-      <div class="sec-bar"><span>••• Football</span><button type="button" onclick="selectSport('Football')" style="background:var(--green-bright);border:none;border-radius:6px;padding:4px 8px;font-size:11px;font-weight:900;cursor:pointer;">See All</button></div>
-      <div class="odds-table-hdr"><span>Time</span><span>Event</span><span style="display:grid;grid-template-columns:repeat(3,1fr);text-align:center;"><span>Home</span><span>Draw</span><span>Away</span></span></div>
-      <div id="homeFootballRows"></div>
-
-      <footer style="background:#fff;padding:18px 14px;text-align:center;color:var(--text-muted);font-size:11.5px;margin-top:8px;">
-        <div style="font-size:18px;font-weight:900;color:var(--green-dark);margin-bottom:6px;">SiniBET</div>
-        <div>Agent: eselimen chay • 0990791985</div>
-        <div style="margin-top:6px;">Gambling can be addictive. Players must be 18+.</div>
-      </footer>
-    </main>
-
-    <!-- SPORT FULL VIEW -->
-    <section class="view" id="view-sport">
-      <div class="sport-strip" id="sportStrip2"></div>
-      <div class="sec-bar"><span id="sportViewTitle">Football</span></div>
-      <div class="odds-table-hdr"><span>Time</span><span>Event</span><span style="display:grid;grid-template-columns:repeat(3,1fr);text-align:center;"><span>Home</span><span>Draw</span><span>Away</span></span></div>
-      <div id="fullSportRows"></div>
-    </section>
-
-    <!-- LIVE VIEW -->
-    <section class="view" id="view-live">
-      <div class="sec-bar"><span><i class="fa-solid fa-satellite-dish"></i> Live Events</span><span>1X2</span></div>
-      <div class="odds-table-hdr"><span>Score</span><span>Event</span><span style="display:grid;grid-template-columns:repeat(3,1fr);text-align:center;"><span>Home</span><span>Draw</span><span>Away</span></span></div>
-      <div id="liveRows"></div>
-    </section>
-
-    <!-- SPECIAL GAMES VIEW -->
-    <section class="view" id="view-games">
-      <div class="games-search-row">
-        <input type="text" class="search-input" id="gameSearch" placeholder="Search games..." oninput="renderGames()" />
-      </div>
-      <div class="cat-chips">
-        <button type="button" class="cat-chip active" onclick="setGameCat(this,'All')">All Games</button>
-        <button type="button" class="cat-chip" onclick="setGameCat(this,'Crash')">Crash Games</button>
-        <button type="button" class="cat-chip" onclick="setGameCat(this,'Aviator')">Aviator</button>
-        <button type="button" class="cat-chip" onclick="setGameCat(this,'Card')">Card</button>
-        <button type="button" class="cat-chip" onclick="setGameCat(this,'Casual')">Casual</button>
-      </div>
-      <div class="games-grid-2" id="gamesGrid2"></div>
-    </section>
-
-    <!-- PROMOTIONS VIEW -->
-    <section class="view" id="view-promo">
-      <div class="panel-card" style="margin-bottom:0;">
-        <h3 style="font-size:18px;font-weight:900;">Promotions</h3>
-        <p style="font-size:12px;color:var(--text-muted);">Discover our latest offers and bonuses</p>
-      </div>
-      <div class="promo-grid">
-        <div class="promo-item"><div class="promo-art">25% CASHBACK</div><div class="promo-body"><strong>25% Cashback Bonus</strong><button type="button" class="promo-btn" onclick="openWalletTab('deposit')">Read More</button></div></div>
-        <div class="promo-item"><div class="promo-art">20% CASHBACK</div><div class="promo-body"><strong>20% Cashback Everyday</strong><button type="button" class="promo-btn" onclick="openWalletTab('deposit')">Read More</button></div></div>
-        <div class="promo-item" style="grid-column:span 2;"><div class="promo-art" style="background:linear-gradient(125deg,#1e1b4b,#065f2e);">100% BONUS • 1,000,000 PRIZE POOL</div><div class="promo-body"><strong>First Deposit 100% Bonus</strong><button type="button" class="promo-btn" onclick="openWalletTab('deposit')">Claim Bonus</button></div></div>
-      </div>
-    </section>
-
-    <!-- WALLET -->
-    <section class="view" id="view-wallet">
-      <div class="tabs-3">
-        <button type="button" class="t3-btn active" id="wtDeposit" onclick="openWalletTab('deposit')">Deposit</button>
-        <button type="button" class="t3-btn" id="wtWithdraw" onclick="openWalletTab('withdraw')">Withdraw</button>
-        <button type="button" class="t3-btn" id="wtRequests" onclick="openWalletTab('requests')">Withdrawal Requests</button>
-      </div>
-
-      <div id="wDepositBox">
-        <div class="panel-card" id="depMethodListCard">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <div>
-              <strong>Deposit Funds</strong>
-              <div style="font-size:11.5px;color:var(--text-muted);">Add money to your account</div>
-            </div>
-            <div style="text-align:right;">
-              <div style="font-size:10px;color:var(--text-muted);font-weight:800;">TOTAL BALANCE</div>
-              <span style="color:var(--green-main);font-weight:900;" id="wBalText">ETB 0.00</span>
-            </div>
-          </div>
-
-          <div class="method-row selected" id="depMethodTelebirr" onclick="enterTelebirrAmountStep()">
-            <div style="display:flex;align-items:center;gap:12px;">
-              <img src="telebirr.jpg" alt="Telebirr" class="method-photo" />
-              <div>
-                <strong>Telebirr</strong>
-                <div style="font-size:11px;color:var(--text-muted);">% Free • Instant</div>
-              </div>
-            </div>
-            <i class="fa-solid fa-chevron-right" style="color:var(--green-main);"></i>
-          </div>
-
-          <div class="method-row" id="depMethodVoucher" onclick="enterVoucherStep()">
-            <div style="display:flex;align-items:center;gap:12px;">
-              <img src="voucher.jpg" alt="Voucher" class="method-photo" />
-              <div>
-                <strong>Voucher</strong>
-                <div style="font-size:11px;color:var(--text-muted);">% Free • Instant</div>
-              </div>
-            </div>
-            <i class="fa-solid fa-chevron-right" style="color:var(--green-main);"></i>
-          </div>
-        </div>
-
-        <div class="panel-card" id="depAmountCard" style="display:none;">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <div style="display:flex;align-items:center;gap:8px;">
-              <img src="telebirr.jpg" alt="Telebirr" class="method-photo" style="height:34px;width:52px;" />
-              <strong>Telebirr Deposit</strong>
-            </div>
-            <button type="button" onclick="backToDepositMethods()" style="background:#f1f5f9;border:1px solid #cbd5e1;border-radius:7px;padding:5px 10px;font-size:12px;font-weight:800;cursor:pointer;">← Change</button>
-          </div>
-          <label style="font-size:12px;font-weight:800;">Enter Amount (Min 500 ETB)</label>
-          <input type="number" class="form-ctrl" id="depAmtInput" min="500" placeholder="e.g. 500, 2000, 10000" />
-          <div class="quick-amts">
-            <button type="button" class="q-amt-btn" onclick="setQuickAmt(500,this)">500 ETB</button>
-            <button type="button" class="q-amt-btn" onclick="setQuickAmt(2000,this)">2,000 ETB</button>
-            <button type="button" class="q-amt-btn" onclick="setQuickAmt(10000,this)">10,000 ETB</button>
-          </div>
-          <button type="button" class="btn-green" onclick="openTelebirrCheckout()">Continue to Payment</button>
-        </div>
-
-        <div class="panel-card" id="depCheckoutCard" style="display:none;">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong>WZU PAY</strong>
-            <button type="button" onclick="enterTelebirrAmountStep()" style="background:#f1f5f9;border:1px solid #cbd5e1;border-radius:7px;padding:5px 10px;font-size:12px;font-weight:800;cursor:pointer;">← Edit Amount</button>
-          </div>
-
-          <div class="wzu-hero">
-            <div>
-              <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
-                <img src="telebirr.jpg" alt="Telebirr" style="height:22px;width:auto;object-fit:contain;background:#fff;padding:2px 4px;border-radius:4px;" />
-                <span style="font-size:11.5px;font-weight:800;opacity:0.9;">P2P Transfer</span>
-              </div>
-              <div style="font-size:11px;opacity:0.8;">Amount to Pay</div>
-              <div style="font-size:24px;font-weight:900;" id="checkoutAmtText">2000.00 ETB</div>
-              <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
-                <span style="background:rgba(255,255,255,0.14);padding:3px 8px;border-radius:99px;font-size:11px;font-weight:800;" id="checkoutRefText">#TX001</span>
-                <span style="background:rgba(255,255,255,0.14);padding:3px 8px;border-radius:99px;font-size:11px;font-weight:800;">0990791985</span>
-              </div>
-            </div>
-            <div class="timer-ring" id="depTimerText">59:59</div>
-          </div>
-
-          <div class="step-box">
-            <div class="step-hdr"><span class="step-num">1</span><span>Copy Receiver Number</span></div>
-            <div style="display:flex;justify-content:space-between;align-items:center;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;">
-              <div>
-                <div style="font-size:16px;font-weight:900;">0990791985</div>
-                <div style="font-size:11px;color:var(--text-muted);">Account: eselimen chay</div>
-              </div>
-              <button type="button" class="h-btn h-btn-reg" onclick="copyText('0990791985')">Copy</button>
-            </div>
-            <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;font-size:12px;font-weight:800;color:#92400e;">
-              Exact amount to send: <span id="checkoutExactAmt">2000.00 ETB</span>
-            </div>
-
-            <div class="step-hdr"><span class="step-num">2</span><span>Send via Telebirr App or *127#</span></div>
-            <div style="display:flex;gap:8px;">
-              <button type="button" class="h-btn h-btn-login" style="color:#0f172a;background:#e0f2fe;border-color:#bae6fd;" onclick="showToast('Open Telebirr app and send to 0990791985', true)">Telebirr App</button>
-              <a href="tel:*127#" class="h-btn" style="background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;text-decoration:none;">*127#</a>
-            </div>
-
-            <div class="step-hdr"><span class="step-num">3</span><span>Verify Transaction</span></div>
-            <div class="seg-2">
-              <button type="button" class="seg-btn active" id="segTxBtn" onclick="setVerifyMode('tx')">Transaction ID</button>
-              <button type="button" class="seg-btn" id="segSmsBtn" onclick="setVerifyMode('sms')">Full SMS / Link</button>
-            </div>
-            <input type="text" class="form-ctrl" id="depTxInput" placeholder="Enter Transaction ID (e.g. DJ21D1BAUL)" />
-            <textarea class="form-ctrl" id="depSmsInput" style="display:none;min-height:74px;" placeholder="Paste full Telebirr SMS + receipt link (must include 0990791985 and exact ETB amount)"></textarea>
-            <button type="button" class="btn-green" onclick="confirmDeposit()">Confirm Payment</button>
-          </div>
-        </div>
-
-        <div class="panel-card" id="depVoucherCard" style="display:none;">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <div style="display:flex;align-items:center;gap:8px;">
-              <img src="voucher.jpg" alt="Voucher" class="method-photo" style="height:34px;width:52px;" />
-              <strong>Voucher Deposit</strong>
-            </div>
-            <button type="button" onclick="backToDepositMethods()" style="background:#f1f5f9;border:1px solid #cbd5e1;border-radius:7px;padding:5px 10px;font-size:12px;font-weight:800;cursor:pointer;">← Change</button>
-          </div>
-          <input class="form-ctrl" id="voucherCode" placeholder="Enter Voucher Code" />
-          <button type="button" class="btn-green" onclick="showToast('Invalid voucher code', false)">Redeem Voucher</button>
-        </div>
-      </div>
-
-      <div id="wWithdrawBox" style="display:none;">
-        <div class="panel-card">
-          <strong>Withdraw Funds</strong>
-          <div class="method-row selected" id="wdMethodTelebirr" onclick="pickWdMethod('telebirr')">
-            <div style="display:flex;align-items:center;gap:12px;"><img src="telebirr.jpg" alt="Telebirr" class="method-photo" /><strong>Telebirr</strong></div>
-            <i class="fa-solid fa-check" style="color:var(--green-main);"></i>
-          </div>
-          <div class="method-row" id="wdMethodVoucher" onclick="pickWdMethod('voucher')">
-            <div style="display:flex;align-items:center;gap:12px;"><img src="voucher.jpg" alt="Voucher" class="method-photo" /><strong>Voucher</strong></div>
-            <i class="fa-solid fa-check" style="color:var(--green-main);opacity:0.2;"></i>
-          </div>
-          <input class="form-ctrl" id="wdPhone" value="09" placeholder="Telebirr Phone / Voucher Ref" />
-          <input type="number" class="form-ctrl" id="wdAmt" placeholder="Amount (Min 500 ETB)" />
-          <button type="button" class="btn-green" onclick="submitWithdraw()">Request Withdraw</button>
-        </div>
-      </div>
-
-      <div id="wRequestsBox" style="display:none;">
-        <div class="panel-card" style="text-align:center;padding:34px 16px;">
-          <i class="fa-solid fa-file-invoice" style="font-size:32px;color:#94a3b8;"></i>
-          <strong style="font-size:15px;">No withdrawal request found</strong>
-        </div>
-      </div>
-    </section>
-
-    <!-- BET HISTORY VIEW -->
-    <section class="view" id="view-history">
-      <div class="panel-card">
-        <strong>Bet History</strong>
-        <div id="betHistoryList" style="font-size:13px;color:var(--text-muted);text-align:center;padding:18px 0;">No bets found</div>
-      </div>
-    </section>
-
-    <!-- Floating Betslip & Chat -->
-    <button type="button" class="betslip-fab" id="betslipFab" onclick="openBetslipModal()">
-      <span class="bs-count" id="bsFabCount">0</span>
-      <span style="text-align:left;line-height:1.15;"><small style="display:block;font-size:9px;opacity:0.9;">TOTAL ODDS</small><strong id="bsFabOdds">1.00</strong></span>
-    </button>
-    <button type="button" class="chat-fab" onclick="openTelegramSupport()"><i class="fa-solid fa-comment-dots"></i></button>
-
-    <!-- Bottom Nav -->
-    <nav class="bottom-nav">
-      <button type="button" class="bn-btn active" id="bn-home" onclick="goHomeWithSplash()"><i class="fa-solid fa-house"></i><span>Home</span></button>
-      <button type="button" class="bn-btn" id="bn-sport" onclick="selectSport('Football')"><i class="fa-solid fa-futbol"></i><span>Sport</span></button>
-      <button type="button" class="bn-btn" id="bn-live" onclick="goView('live')"><i class="fa-solid fa-tower-broadcast"></i><span>Live</span></button>
-      <button type="button" class="bn-btn" id="bn-games" onclick="goView('games')"><i class="fa-solid fa-gamepad"></i><span>Games</span></button>
-      <button type="button" class="bn-btn" id="bn-promo" onclick="goView('promo')"><i class="fa-solid fa-gift"></i><span>Promo</span></button>
-    </nav>
-  </div>
-
-  <script>
-    const AGENT_PHONE = "0990791985";
-    const RECEIVER_PHONES = ["0990791985", "251990791985", "+251990791985"];
-    const TELEGRAM_URL = "https://t.me/+251990791985";
-    let splashTimer = null;
-    let depTimerInterval = null;
-    let depSecondsLeft = 3599;
-    let verifyMode = "tx";
-    let activeDepositAmount = 0;
-    let currentView = "home";
-    let previousViewBeforeGame = "games";
-    let viewScrollPositions = {};
-    let lastLaunchedGameIndex = null;
-
-    function runSplash3s(message, onDone) {
-      const ov = document.getElementById("splashOverlay");
-      const fill = document.getElementById("splashFill");
-      const sub = document.getElementById("splashSub");
-      if (splashTimer) { clearTimeout(splashTimer); splashTimer = null; }
-      sub.textContent = message || "SiniBET — Loading...";
-      fill.classList.remove("anim-3s");
-      void fill.offsetWidth;
-      fill.classList.add("anim-3s");
-      ov.classList.remove("hide");
-      splashTimer = setTimeout(() => {
-        fill.classList.remove("anim-3s");
-        splashTimer = null;
-        if (typeof onDone === "function") {
-          onDone();
-        } else {
-          ov.classList.add("hide");
-        }
-      }, 3000);
-    }
-
-    const SPORTS_ICONS = [
-      { id: "CheckBet", label: "Check Bet", icon: "fa-ticket" },
-      { id: "Search", label: "Search Event", icon: "fa-magnifying-glass" },
-      { id: "InPlay", label: "In-Play", icon: "fa-stopwatch" },
-      { id: "MyBets", label: "My Bets", icon: "fa-receipt" },
-      { id: "Football", label: "Football", icon: "fa-futbol" },
-      { id: "Basketball", label: "Basketball", icon: "fa-basketball" },
-      { id: "Tennis", label: "Tennis", icon: "fa-baseball" },
-      { id: "Volleyball", label: "Volleyball", icon: "fa-volleyball" },
-      { id: "Table Tennis", label: "Table Tennis", icon: "fa-table-tennis-paddle-ball" },
-      { id: "American Football", label: "American Football", icon: "fa-football" },
-      { id: "Handball", label: "Handball", icon: "fa-hand" }
-    ];
-
-    const TOP_MATCHES = [
-      { league: "Italy - Serie A", time: "19 Dec 20:00", a: "AC Milan", b: "FC Como", imgA: "foot1.jpg", imgB: "foot2.jpg", o: [2.62, 3.52, 2.74] },
-      { league: "England - EPL", time: "19 Dec 20:30", a: "Liverpool", b: "Tottenham", imgA: "foot3.jpg", imgB: "foot4.jpg", o: [1.92, 3.95, 3.91] },
-      { league: "England - EPL", time: "19 Dec 18:00", a: "Man City", b: "Hull City", imgA: "foot5.jpg", imgB: "foot6.jpg", o: [1.30, 6.57, 9.12] },
-      { league: "England - EPL", time: "19 Dec 15:30", a: "Brentford", b: "Newcastle", imgA: "foot7.jpg", imgB: "foot8.jpg", o: [2.01, 3.86, 3.67] },
-      { league: "England - EPL", time: "19 Dec 18:00", a: "Leeds Utd", b: "Fulham", imgA: "foot9.jpg", imgB: "foot10.jpg", o: [1.87, 3.77, 4.34] }
-    ];
-
-    function generateMatches(sport, count) {
-      const clubs = {
-        Football: ["FC Arges","FCV Farul Constanta","AC Milan","FC Como","Liverpool","Tottenham","Arsenal","Man City","Chelsea","Brentford","Newcastle","Leeds Utd","Fulham","Bournemouth","Liverpool U21","OGC Nice","Toulouse","Frosinone","Lazio","Energie Cottbus","Holstein Kiel","FC Nurnberg","VfL Osnabruck","SC Telstar","Willem II","Bristol City U21","Cardiff City U21","JS Djijel","CA Batna","JS Azazga","USM Annaba","NRB Beni Oulbane","Paradou AC"],
-        Basketball: ["Lakers","Celtics","Warriors","Bulls","Heat","Bucks","Nuggets","Suns","Nets","Knicks","Sixers","Mavs","Clippers","Spurs","Rockets","Raptors","Hawks","Hornets","Pacers","Magic","Pistons","Wizards","Grizzlies"],
-        Tennis: ["Alcaraz","Sinner","Djokovic","Zverev","Medvedev","Rublev","Ruud","Tsitsipas","De Minaur","Dimitrov","Fritz","Paul","Hurkacz","Tiafoe","Shelton","Auger","Rune","Musetti","Korda","Lehecka","Draper","Baez"],
-        "Table Tennis": ["Ma Long","Fan Zhendong","Wang Chuqin","Harimoto","Felix Lebrun","Lin Yun-Ju","Ovtcharov","Moregard","Calderano","Qiu Dang","Jorgic","Boll","Pitchford","Kallberg","Groth","Gauzy","Lind","Assar","Aruna","Jha","Cho","Jang"],
-        "American Football": ["Chiefs","49ers","Ravens","Bills","Eagles","Cowboys","Lions","Dolphins","Bengals","Packers","Texans","Jets","Chargers","Rams","Seahawks","Vikings","Bears","Saints","Falcons","Buccaneers","Steelers","Browns"],
-        Handball: ["Barcelona","Kiel","Veszprem","Magdeburg","PSG","Aalborg","Kielce","Flensburg","Fuchse Berlin","Nantes","Szeged","Montpellier","Wisla Plock","Zagreb","Kolstad","Fredericia","Dinamo","Sporting","Eurofarm","Kadetten","Gorenje","Savehof"],
-        Volleyball: ["Trentino","Perugia","Zaksa","Jastrzebski","Lube","Piacenza","Modena","Zenit","Belogorie","Halkbank","Ziraat","Fenerbahce","Olympiacos","Berlin RV","Tours","Chaumont","Maaseik","Roeselare","Skra","Resovia","Warta","Monza"]
-      };
-      const list = clubs[sport] || clubs.Football;
-      const out = [];
-      for (let i = 0; i < count; i++) {
-        const a = list[i % list.length];
-        const b = list[(i + 1) % list.length];
-        const o1 = (1.25 + ((i * 37) % 280) / 100).toFixed(2);
-        const o2 = (2.80 + ((i * 19) % 190) / 100).toFixed(2);
-        const o3 = (1.60 + ((i * 29) % 410) / 100).toFixed(2);
-        out.push({ id: `${sport}-${i}`, time: i < 6 ? "15:30\nToday" : `${16 + (i % 7)}:00\nToday`, score: `Half ${(i % 2) + 1}\n${i % 3}-${(i + 1) % 3}`, a, b, o: [Number(o1), Number(o2), Number(o3)] });
-      }
-      return out;
-    }
-
-    const BASE_41_GAMES = [
-      { title: "aviator", folder: "aviator", img: "game1.jpg", cat: "Aviator" },
-      { title: "keno", folder: "keno", img: "game2.jpg", cat: "Casual" },
-      { title: "bingo", folder: "bingo", img: "game3.jpg", cat: "Casual" },
-      { title: "roulette 1", folder: "roulette 1", img: "game4.jpg", cat: "Card" },
-      { title: "megablock", folder: "megablock", img: "game5.jpg", cat: "Casual" },
-      { title: "aviamaster", folder: "aviamaster", img: "game6.jpg", cat: "Aviator" },
-      { title: "aviatorcrach", folder: "aviatorcrach", img: "game7.jpg", cat: "Crash" },
-      { title: "hamster", folder: "hamster", img: "game8.jpg", cat: "Casual" },
-      { title: "mines js", folder: "mines js", img: "game9.jpg", cat: "Casual" },
-      { title: "pengu", folder: "pengu", img: "game10.jpg", cat: "Casual" },
-      { title: "twist", folder: "twist", img: "game11.jpg", cat: "Casual" },
-      { title: "wheel", folder: "wheel", img: "game12.jpg", cat: "Casual" },
-      { title: "cards", folder: "cards", img: "game13.jpg", cat: "Card" },
-      { title: "fishroad", folder: "fishroad", img: "game14.jpg", cat: "Casual" },
-      { title: "mines", folder: "mines", img: "game15.jpg", cat: "Casual" },
-      { title: "penalty", folder: "penalty", img: "game16.jpg", cat: "Casual" },
-      { title: "chickenroad", folder: "chickenroad", img: "game17.jpg", cat: "Crash" },
-      { title: "bingo 1", folder: "bingo 1", img: "game18.jpg", cat: "Casual" },
-      { title: "cards2", folder: "cards2", img: "game19.jpg", cat: "Card" },
-      { title: "cargame", folder: "cargame", img: "game20.jpg", cat: "Crash" },
-      { title: "chicken2", folder: "chicken2", img: "game21.jpg", cat: "Crash" },
-      { title: "chicken3", folder: "chicken3", img: "game22.jpg", cat: "Crash" },
-      { title: "chicken4", folder: "chicken4", img: "game23.jpg", cat: "Crash" },
-      { title: "chicken5", folder: "chicken5", img: "game24.jpg", cat: "Crash" },
-      { title: "chicken6", folder: "chicken6", img: "game25.jpg", cat: "Crash" },
-      { title: "chicken7", folder: "chicken7", img: "game26.jpg", cat: "Crash" },
-      { title: "chicken8", folder: "chicken8", img: "game27.jpg", cat: "Crash" },
-      { title: "double", folder: "double", img: "game28.jpg", cat: "Crash" },
-      { title: "helo", folder: "helo", img: "game29.jpg", cat: "Crash" },
-      { title: "hitslot", folder: "hitslot", img: "game30.jpg", cat: "Casual" },
-      { title: "jumper", folder: "jumper", img: "game31.jpg", cat: "Crash" },
-      { title: "mineslot", folder: "mineslot", img: "game32.jpg", cat: "Casual" },
-      { title: "multihot", folder: "multihot", img: "game33.jpg", cat: "Casual" },
-      { title: "multiplier", folder: "multiplier", img: "game34.jpg", cat: "Crash" },
-      { title: "plinko", folder: "plinko", img: "game35.jpg", cat: "Casual" },
-      { title: "roulette2", folder: "roulette2", img: "game36.jpg", cat: "Card" },
-      { title: "roulette3", folder: "roulette3", img: "game37.jpg", cat: "Card" },
-      { title: "stars", folder: "stars", img: "game38.jpg", cat: "Casual" },
-      { title: "tower", folder: "tower", img: "game39.jpg", cat: "Casual" },
-      { title: "trump", folder: "trump", img: "game40.jpg", cat: "Card" },
-      { title: "won", folder: "won", img: "game41.jpg", cat: "Casual" }
-    ];
-    const ALL_GAMES = [...BASE_41_GAMES, ...BASE_41_GAMES];
-
-    let state = JSON.parse(localStorage.getItem("sinibet_state_v1") || "null") || {
-      loggedIn: false, phone: "", balance: 0, lastVerifiedBalance: 0, users: [],
-      usedTx: [], usedSmsHashes: [], usedReceiptLinks: [], deposits: [], bets: []
-    };
-    if (!Array.isArray(state.usedTx)) state.usedTx = [];
-    if (!Array.isArray(state.usedSmsHashes)) state.usedSmsHashes = [];
-    if (!Array.isArray(state.usedReceiptLinks)) state.usedReceiptLinks = [];
-    if (!Array.isArray(state.deposits)) state.deposits = [];
-    if (typeof state.lastVerifiedBalance !== "number") state.lastVerifiedBalance = Number(state.balance || 0);
-
-    let activeSport = "Football", activeGameCat = "All", slip = [];
-
-    function saveState() {
-      if (state.loggedIn && state.phone) {
-        const u = state.users.find(x => x.phone === state.phone);
-        if (u) u.balance = state.balance;
-      }
-      localStorage.setItem("sinibet_state_v1", JSON.stringify(state));
-      syncUI();
-    }
-
-    function syncUI() {
-      const bal = `ETB ${Number(state.balance || 0).toFixed(2)}`;
-      document.getElementById("hdrBal").textContent = bal;
-      document.getElementById("wBalText").textContent = bal;
-      document.getElementById("drawerBal").textContent = bal;
-      document.getElementById("drawerUserPhone").textContent = state.loggedIn ? state.phone : "Guest";
-      document.getElementById("guestActions").style.display = state.loggedIn ? "none" : "flex";
-      document.getElementById("userActions").style.display = state.loggedIn ? "flex" : "none";
-    }
-
-    function showToast(msg, ok = true) {
-      const t = document.getElementById("toastBox");
-      document.getElementById("toastMsg").textContent = msg;
-      t.classList.toggle("err", !ok);
-      t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 3600);
-    }
-
-    function goView(name, options = {}) {
-      viewScrollPositions[currentView] = window.scrollY;
-      currentView = name;
-      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-      const target = document.getElementById("view-" + name);
-      if (target) target.classList.add("active");
-      document.querySelectorAll(".bn-btn").forEach(b => b.classList.remove("active"));
-      const bn = document.getElementById("bn-" + name);
-      if (bn) bn.classList.add("active");
-
-      if (options.preserveScroll) {
-        const savedY = viewScrollPositions[name] || 0;
-        requestAnimationFrame(() => {
-          window.scrollTo(0, savedY);
-          if (name === "games" && lastLaunchedGameIndex !== null) {
-            const card = document.querySelector(`.g-card[data-game-index="${lastLaunchedGameIndex}"]`);
-            if (card && Math.abs(window.scrollY - savedY) < 4) {
-              card.scrollIntoView({ block: "nearest" });
-            }
-          }
-        });
-      } else {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
-    }
-
-    function goHomeWithSplash() {
-      document.getElementById("gameStageOverlay").classList.remove("open");
-      goView("home");
-      runSplash3s("SiniBET — Loading Home...");
-    }
-
-    function exitGameToPreviousView() {
-      const frame = document.getElementById("gameStageFrame");
-      frame.src = "about:blank";
-      document.getElementById("gameStageOverlay").classList.remove("open");
-      goView(previousViewBeforeGame || "games", { preserveScroll: true });
-    }
-
-    function openAuth(tab) { document.getElementById("authModal").classList.add("open"); setAuthTab(tab); }
-    function closeAuth() { document.getElementById("authModal").classList.remove("open"); }
-    function setAuthTab(tab) {
-      const isL = tab === "login";
-      document.getElementById("authLoginForm").style.display = isL ? "flex" : "none";
-      document.getElementById("authRegForm").style.display = isL ? "none" : "flex";
-      document.getElementById("authTabLogin").style.background = isL ? "var(--green-bright)" : "transparent";
-      document.getElementById("authTabLogin").style.color = isL ? "#052e16" : "#fff";
-      document.getElementById("authTabReg").style.background = isL ? "transparent" : "var(--green-bright)";
-      document.getElementById("authTabReg").style.color = isL ? "#fff" : "#052e16";
-    }
-
-    function doRegister() {
-      const p = document.getElementById("regPhone").value.trim();
-      const pw = document.getElementById("regPass").value;
-      const pw2 = document.getElementById("regPass2").value;
-      if (!/^09\d{8}$/.test(p)) return showToast("Enter valid 10-digit 09 phone", false);
-      if (state.users.some(u => u.phone === p)) return showToast("Phone already registered. Please login.", false);
-      if (pw.length < 6 || pw !== pw2) return showToast("Passwords must match (min 6 chars)", false);
-      state.users.push({ phone: p, pass: pw, balance: 0 });
-      state.loggedIn = true; state.phone = p; state.balance = 0; state.lastVerifiedBalance = 0;
-      saveState(); closeAuth();
-      runSplash3s("SiniBET — Creating Account...", () => {
-        goView("home");
-        document.getElementById("splashOverlay").classList.add("hide");
-        showToast("Account created on SiniBET", true);
-      });
-    }
-
-    function doLogin() {
-      const p = document.getElementById("loginPhone").value.trim();
-      const pw = document.getElementById("loginPass").value;
-      const u = state.users.find(x => x.phone === p && x.pass === pw);
-      if (!u) return showToast("Invalid phone or password", false);
-      state.loggedIn = true; state.phone = p; state.balance = Number(u.balance || 0);
-      saveState(); closeAuth();
-      runSplash3s("SiniBET — Logging In...", () => {
-        goView("home");
-        document.getElementById("splashOverlay").classList.add("hide");
-        showToast("Logged in", true);
-      });
-    }
-
-    function doLogout() {
-      state.loggedIn = false; state.phone = ""; state.balance = 0;
-      saveState(); document.getElementById("menuDrawer").classList.remove("open"); showToast("Signed out", true);
-    }
-
-    function openMenuDrawer() { if (!state.loggedIn) return openAuth("login"); document.getElementById("menuDrawer").classList.add("open"); }
-    function openTelegramSupport() { window.open(TELEGRAM_URL, "_blank", "noopener"); }
-
-    function openWalletTab(tab) {
-      document.getElementById("menuDrawer").classList.remove("open");
-      goView("wallet");
-      ["deposit","withdraw","requests"].forEach(k => {
-        document.getElementById("wt" + k[0].toUpperCase() + k.slice(1)).classList.toggle("active", k === tab);
-        document.getElementById("w" + k[0].toUpperCase() + k.slice(1) + "Box").style.display = k === tab ? "block" : "none";
-      });
-      if (tab === "deposit") backToDepositMethods();
-    }
-
-    function backToDepositMethods() {
-      if (depTimerInterval) { clearInterval(depTimerInterval); depTimerInterval = null; }
-      document.getElementById("depMethodListCard").style.display = "flex";
-      document.getElementById("depAmountCard").style.display = "none";
-      document.getElementById("depCheckoutCard").style.display = "none";
-      document.getElementById("depVoucherCard").style.display = "none";
-    }
-
-    function enterTelebirrAmountStep() {
-      if (depTimerInterval) { clearInterval(depTimerInterval); depTimerInterval = null; }
-      document.getElementById("depMethodTelebirr").classList.add("selected");
-      document.getElementById("depMethodVoucher").classList.remove("selected");
-      document.getElementById("depMethodListCard").style.display = "none";
-      document.getElementById("depAmountCard").style.display = "flex";
-      document.getElementById("depCheckoutCard").style.display = "none";
-      document.getElementById("depVoucherCard").style.display = "none";
-    }
-
-    function enterVoucherStep() {
-      if (depTimerInterval) { clearInterval(depTimerInterval); depTimerInterval = null; }
-      document.getElementById("depMethodVoucher").classList.add("selected");
-      document.getElementById("depMethodTelebirr").classList.remove("selected");
-      document.getElementById("depMethodListCard").style.display = "none";
-      document.getElementById("depAmountCard").style.display = "none";
-      document.getElementById("depCheckoutCard").style.display = "none";
-      document.getElementById("depVoucherCard").style.display = "flex";
-    }
-
-    function setQuickAmt(amt, btn) {
-      document.getElementById("depAmtInput").value = amt;
-      document.querySelectorAll(".q-amt-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-    }
-
-    function startCountdownTimer() {
-      if (depTimerInterval) clearInterval(depTimerInterval);
-      depSecondsLeft = 3599;
-      const paint = () => {
-        const m = String(Math.floor(depSecondsLeft / 60)).padStart(2, "0");
-        const s = String(depSecondsLeft % 60).padStart(2, "0");
-        document.getElementById("depTimerText").textContent = `${m}:${s}`;
-      };
-      paint();
-      depTimerInterval = setInterval(() => {
-        if (depSecondsLeft > 0) { depSecondsLeft--; paint(); }
-        else { clearInterval(depTimerInterval); }
-      }, 1000);
-    }
-
-    function openTelebirrCheckout() {
-      const amt = Number(document.getElementById("depAmtInput").value || 0);
-      if (amt < 500) return showToast("Minimum deposit is 500 ETB", false);
-      activeDepositAmount = amt;
-      const formatted = `${amt.toFixed(2)} ETB`;
-      document.getElementById("checkoutAmtText").textContent = formatted;
-      document.getElementById("checkoutExactAmt").textContent = formatted;
-      document.getElementById("checkoutRefText").textContent = "#" + Math.random().toString(36).slice(2, 9).toUpperCase();
-      document.getElementById("depAmountCard").style.display = "none";
-      document.getElementById("depCheckoutCard").style.display = "flex";
-      startCountdownTimer();
-    }
-
-    function setVerifyMode(mode) {
-      verifyMode = mode;
-      document.getElementById("segTxBtn").classList.toggle("active", mode === "tx");
-      document.getElementById("segSmsBtn").classList.toggle("active", mode === "sms");
-      document.getElementById("depTxInput").style.display = mode === "tx" ? "block" : "none";
-      document.getElementById("depSmsInput").style.display = mode === "sms" ? "block" : "none";
-    }
-
-    function normalizeTextForHash(str) {
-      return String(str || "").toLowerCase().replace(/\s+/g, " ").trim();
-    }
-
-    async function sha256Hex(str) {
-      const clean = normalizeTextForHash(str);
-      if (window.crypto && window.crypto.subtle) {
-        const buf = new TextEncoder().encode(clean);
-        const digest = await crypto.subtle.digest("SHA-256", buf);
-        return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
-      }
-      let h = 2166136261;
-      for (let i = 0; i < clean.length; i++) {
-        h ^= clean.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      return "fnv_" + (h >>> 0).toString(16);
-    }
-
-    function extractReceiptLink(raw) {
-      const match = String(raw || "").match(/https?:\/\/[^\s"'<>]+/i);
-      return match ? match[0].replace(/[.,;!?)]+$/, "") : "";
-    }
-
-    function isTrustedReceiptLink(link) {
-      if (!link) return false;
-      try {
-        const u = new URL(link);
-        const host = u.hostname.toLowerCase();
-        return host.endsWith("ethiotelecom.et") || host.includes("telebirr") || host.includes("cbe");
-      } catch (_) {
-        return false;
-      }
-    }
-
-    function hasReceiverPhone(raw) {
-      const compact = String(raw || "").replace(/[\s\-()]/g, "");
-      return RECEIVER_PHONES.some(phone => compact.includes(phone));
-    }
-
-    function extractStrictTxId(raw, link) {
-      const text = String(raw || "").trim();
-      if (link) {
-        try {
-          const u = new URL(link);
-          const paramTx =
-            u.searchParams.get("tx") ||
-            u.searchParams.get("txId") ||
-            u.searchParams.get("transactionId") ||
-            u.searchParams.get("trx") ||
-            u.searchParams.get("ref");
-          if (paramTx && /^[A-Z0-9]{8,20}$/i.test(paramTx.trim())) {
-            return paramTx.trim().toUpperCase();
-          }
-          const pathParts = u.pathname.split("/").filter(Boolean);
-          const lastPart = pathParts[pathParts.length - 1] || "";
-          if (/^[A-Z0-9]{8,20}$/i.test(lastPart)) {
-            return lastPart.toUpperCase();
-          }
-        } catch (_) {}
-      }
-      const labeled = text.match(/(?:transaction\s*(?:id|no|number|ref)?|tx\s*id|receipt)[:\s#-]*([A-Z0-9]{8,20})\b/i);
-      if (labeled && labeled[1]) return labeled[1].toUpperCase();
-      const candidates = text.match(/\b[A-Z0-9]{8,18}\b/gi) || [];
-      const valid = candidates.find(tok => /[A-Z]/i.test(tok) && /\d/.test(tok));
-      return valid ? valid.toUpperCase() : "";
-    }
-
-    function extractAmountFromSms(raw) {
-      const m = String(raw || "").match(/(?:ETB|Birr)\s*([0-9,]+(?:\.[0-9]{1,2})?)|([0-9,]+(?:\.[0-9]{1,2})?)\s*(?:ETB|Birr)/i);
-      const val = (m && (m[1] || m[2])) ? Number((m[1] || m[2]).replace(/,/g, "")) : null;
-      return Number.isFinite(val) ? val : null;
-    }
-
-    async function confirmDeposit() {
-      if (!state.loggedIn) return openAuth("login");
-      const amt = Number(activeDepositAmount || document.getElementById("depAmtInput")?.value || 0);
-      if (!Number.isFinite(amt) || amt < 500) {
-        return showToast("Minimum deposit is 500 ETB", false);
-      }
-
-      const raw = verifyMode === "tx"
-        ? document.getElementById("depTxInput").value.trim()
-        : document.getElementById("depSmsInput").value.trim();
-
-      if (!raw) {
-        return showToast("Please enter a valid Transaction ID or full SMS with receipt link", false);
-      }
-
-      const link = extractReceiptLink(raw);
-      const tx = extractStrictTxId(raw, link);
-      if (!tx) {
-        return showToast("Invalid transaction format", false);
-      }
-
-      // 1) Duplicate check (TX ID, Receipt Link, SMS Hash)
-      const normalizedLink = link ? link.toLowerCase() : "";
-      const smsHash = verifyMode === "sms" ? await sha256Hex(raw) : "";
-      if (
-        state.usedTx.includes(tx) ||
-        (normalizedLink && state.usedReceiptLinks.includes(normalizedLink)) ||
-        (smsHash && state.usedSmsHashes.includes(smsHash))
-      ) {
-        return showToast("This transaction has already been used", false);
-      }
-
-      // 2) Full SMS / Link strict checks
-      if (verifyMode === "sms") {
-        if (!link || !isTrustedReceiptLink(link)) {
-          return showToast("Valid official receipt link is required", false);
-        }
-        if (!hasReceiverPhone(raw)) {
-          return showToast("Transaction must be sent to 0990791985", false);
-        }
-        const smsAmt = extractAmountFromSms(raw);
-        if (smsAmt === null || Math.abs(smsAmt - amt) > 0.01) {
-          return showToast("Deposit amount does not match transaction amount", false);
-        }
-      } else {
-        // Transaction ID mode: must also match a previously verified pending record if any, or reject fabricated input
-        const alreadyCreditedWithBalance = state.deposits.some(d => d.tx === tx && Math.abs(d.amount - amt) > 0.01);
-        if (alreadyCreditedWithBalance) {
-          return showToast("Deposit amount does not match transaction amount", false);
-        }
-      }
-
-      // 3) Balance & prior deposit consistency check
-      const currentBal = Number(state.balance || 0);
-      const expectedBal = Number(state.lastVerifiedBalance || 0);
-      if (currentBal < expectedBal - 0.01) {
-        return showToast("Balance mismatch detected. Please contact support", false);
-      }
-
-      state.usedTx.push(tx);
-      if (normalizedLink) state.usedReceiptLinks.push(normalizedLink);
-      if (smsHash) state.usedSmsHashes.push(smsHash);
-
-      state.balance = Number((currentBal + amt).toFixed(2));
-      state.lastVerifiedBalance = state.balance;
-      state.deposits.unshift({
-        tx,
-        amount: amt,
-        receiver: AGENT_PHONE,
-        link: normalizedLink || null,
-        date: new Date().toISOString()
-      });
-      saveState();
-
-      document.getElementById("depTxInput").value = "";
-      document.getElementById("depSmsInput").value = "";
-      if (document.getElementById("depAmtInput")) document.getElementById("depAmtInput").value = "";
-      activeDepositAmount = 0;
-
-      backToDepositMethods();
-      showToast(`Confirmed! +${amt.toFixed(2)} ETB added (TX: ${tx})`, true);
-    }
-
-    function pickWdMethod(m) {
-      document.getElementById("wdMethodTelebirr").classList.toggle("selected", m === "telebirr");
-      document.getElementById("wdMethodVoucher").classList.toggle("selected", m === "voucher");
-    }
-
-    function submitWithdraw() {
-      if (!state.loggedIn) return openAuth("login");
-      const amt = Number(document.getElementById("wdAmt").value || 0);
-      if (amt < 500) return showToast("Minimum withdraw is 500 ETB", false);
-      if (amt > state.balance) return showToast("Insufficient balance", false);
-      state.balance = Number((state.balance - amt).toFixed(2));
-      state.lastVerifiedBalance = state.balance;
-      saveState();
-      showToast("Withdrawal request submitted", true);
-    }
-
-    function copyText(t) { navigator.clipboard?.writeText(t).catch(() => {}); showToast("Copied: " + t, true); }
-
-    function togglePick(id, label, odd, btn) {
-      const idx = slip.findIndex(x => x.id === id);
-      if (idx !== -1 && slip[idx].label === label) slip.splice(idx, 1);
-      else if (idx !== -1) slip[idx] = { id, label, odd };
-      else slip.push({ id, label, odd });
-      btn.parentElement.querySelectorAll("button").forEach(b => b.classList.remove("selected"));
-      if (slip.some(x => x.id === id && x.label === label)) btn.classList.add("selected");
-      syncSlip();
-    }
-
-    function syncSlip() {
-      const fab = document.getElementById("betslipFab");
-      fab.classList.toggle("show", slip.length > 0);
-      document.getElementById("bsFabCount").textContent = slip.length;
-      const total = slip.reduce((acc, x) => acc * x.odd, 1).toFixed(2);
-      document.getElementById("bsFabOdds").textContent = total;
-      document.getElementById("bsTotalOdds").textContent = total;
-      document.getElementById("bsModalCount").textContent = slip.length;
-    }
-
-    function openBetslipModal() {
-      document.getElementById("bsItems").innerHTML = slip.map(x => `<div style="background:#f1f5f9;padding:8px;border-radius:7px;display:flex;justify-content:space-between;font-size:12px;"><span><strong>${x.label}</strong></span><strong>${x.odd.toFixed(2)}</strong></div>`).join("");
-      document.getElementById("betslipModal").classList.add("open");
-    }
-
-    function placeSlip() {
-      if (!state.loggedIn) return openAuth("login");
-      const stake = Number(document.getElementById("bsStake").value || 0);
-      if (stake < 10 || stake > state.balance) return showToast("Insufficient balance", false);
-      const totalOdd = slip.reduce((a, x) => a * x.odd, 1);
-      state.balance = Number((state.balance - stake).toFixed(2));
-      state.lastVerifiedBalance = state.balance;
-      state.bets.unshift({ date: new Date().toLocaleString(), count: slip.length, stake, odd: totalOdd.toFixed(2) });
-      slip = []; saveState(); syncSlip();
-      document.getElementById("betslipModal").classList.remove("open");
-      showToast("Bet placed successfully!", true);
-    }
-    function clearSlip() { slip = []; syncSlip(); document.getElementById("betslipModal").classList.remove("open"); }
-
-    function openBetHistory() {
-      document.getElementById("menuDrawer").classList.remove("open");
-      goView("history");
-      const box = document.getElementById("betHistoryList");
-      box.innerHTML = state.bets.length
-        ? state.bets.map(b => `<div style="border-bottom:1px solid #e2e8f0;padding:8px 0;text-align:left;color:#0f172a;"><strong>${b.count} Picks • Odds ${b.odd}</strong><div style="font-size:11px;color:#64748b;">Stake: ${b.stake} ETB • ${b.date}</div></div>`).join("")
-        : "No bets found";
-    }
-
-    function renderSportStrips() {
-      ["sportStrip","sportStrip2"].forEach(id => {
-        const el = document.getElementById(id);
-        el.innerHTML = "";
-        SPORTS_ICONS.forEach(s => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "sport-chip" + (s.id === activeSport ? " active" : "");
-          btn.innerHTML = `<i class="fa-solid ${s.icon}"></i><span>${s.label}</span>`;
-          btn.onclick = () => {
-            if (s.id === "CheckBet" || s.id === "MyBets") openBetHistory();
-            else if (s.id === "Search") goView("games");
-            else if (s.id === "InPlay") goView("live");
-            else selectSport(s.id);
-          };
-          el.appendChild(btn);
-        });
-      });
-    }
-
-    function selectSport(sport) {
-      activeSport = sport;
-      const count = sport === "Football" ? 32 : 22;
-      document.getElementById("sportViewTitle").textContent = sport;
-      renderRows("fullSportRows", generateMatches(sport, count), false);
-      renderSportStrips();
-      goView("sport");
-    }
-
-    function makeTeamFallback(name) {
-      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80"><rect width="80" height="80" rx="40" fill="#0a7a3e"/><text x="40" y="47" text-anchor="middle" fill="#ffffff" font-family="Arial" font-size="22" font-weight="bold">${name.slice(0,2).toUpperCase()}</text></svg>`)}`;
-    }
-
-    function renderTopMatches() {
-      const wrap = document.getElementById("topMatchesRow");
-      wrap.innerHTML = TOP_MATCHES.map((m, i) => `
-        <div class="match-card">
-          <div class="mc-top"><span>${m.league}</span><span>${m.time}</span></div>
-          <div class="mc-teams">
-            <div class="team-col">
-              <img class="team-logo-img" src="${m.imgA}" alt="${m.a}" onerror="this.src=makeTeamFallback('${m.a}')">
-              <span class="team-name">${m.a}</span>
-            </div>
-            <div class="vs-col">VS</div>
-            <div class="team-col">
-              <img class="team-logo-img" src="${m.imgB}" alt="${m.b}" onerror="this.src=makeTeamFallback('${m.b}')">
-              <span class="team-name">${m.b}</span>
-            </div>
-          </div>
-          <div class="odds-3">
-            <button type="button" class="odd-btn" onclick="togglePick('tm-${i}','${m.a} Win',${m.o[0]},this)"><span>1</span><span>${m.o[0].toFixed(2)}</span></button>
-            <button type="button" class="odd-btn" onclick="togglePick('tm-${i}','Draw',${m.o[1]},this)"><span>X</span><span>${m.o[1].toFixed(2)}</span></button>
-            <button type="button" class="odd-btn" onclick="togglePick('tm-${i}','${m.b} Win',${m.o[2]},this)"><span>2</span><span>${m.o[2].toFixed(2)}</span></button>
-          </div>
-        </div>`).join("");
-    }
-
-    function renderRows(targetId, list, isLive) {
-      document.getElementById(targetId).innerHTML = list.map(m => `
-        <div class="match-row">
-          <div class="mr-time">${(isLive ? m.score : m.time).replace("\n","<br>")}</div>
-          <div class="mr-teams">${m.a}<br><span style="color:#475569;font-weight:700;">${m.b}</span></div>
-          <div class="mr-odds">
-            <button type="button" class="mr-odd-btn" onclick="togglePick('${m.id}','${m.a}',${m.o[0]},this)">${m.o[0].toFixed(2)}</button>
-            <button type="button" class="mr-odd-btn" onclick="togglePick('${m.id}','Draw',${m.o[1]},this)">${m.o[1].toFixed(2)}</button>
-            <button type="button" class="mr-odd-btn" onclick="togglePick('${m.id}','${m.b}',${m.o[2]},this)">${m.o[2].toFixed(2)}</button>
-          </div>
-        </div>`).join("");
-    }
-
-    function makeGameFallback(title) {
-      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160"><rect width="240" height="160" fill="#065f2e"/><text x="16" y="88" fill="#ffffff" font-family="Arial" font-size="22" font-weight="bold">${title}</text></svg>`)}`;
-    }
-
-    function setGameCat(btn, cat) {
-      activeGameCat = cat;
-      document.querySelectorAll(".cat-chip").forEach(c => c.classList.remove("active"));
-      btn.classList.add("active");
-      renderGames();
-    }
-
-    function renderGames() {
-      const q = (document.getElementById("gameSearch")?.value || "").toLowerCase();
-      const list = ALL_GAMES
-        .map((g, idx) => ({ ...g, idx }))
-        .filter(g => (activeGameCat === "All" || g.cat === activeGameCat) && g.title.toLowerCase().includes(q));
-      document.getElementById("gamesGrid2").innerHTML = list.map(g => `
-        <div class="g-card" data-game-index="${g.idx}" onclick="launchGame('${g.folder}','${g.title}',${g.idx})">
-          <div class="g-thumb"><span class="g-badge">NEW</span><img src="${g.img}" alt="${g.title}" onerror="this.src=makeGameFallback('${g.title}')"></div>
-          <div class="g-meta"><div class="g-title">${g.title}</div><div class="g-sub">SiniBET • ${g.cat}</div></div>
-        </div>`).join("");
-    }
-
-    function launchGame(folder, title, gameIndex = null) {
-      if (!state.loggedIn) return openAuth("login");
-      previousViewBeforeGame = currentView || "games";
-      viewScrollPositions[previousViewBeforeGame] = window.scrollY;
-      lastLaunchedGameIndex = gameIndex;
-      const bal = Number(state.balance || 0).toFixed(2);
-      const url = `./${encodeURI(folder)}/index.html?balance=${encodeURIComponent(bal)}`;
-      runSplash3s(`SiniBET — Opening ${title}...`, () => {
-        const frame = document.getElementById("gameStageFrame");
-        frame.src = url;
-        document.getElementById("gameStageOverlay").classList.add("open");
-        document.getElementById("splashOverlay").classList.add("hide");
-      });
-    }
-
-    document.addEventListener("DOMContentLoaded", () => {
-      syncUI(); renderSportStrips(); renderTopMatches();
-      renderRows("homeFootballRows", generateMatches("Football", 8), false);
-      renderRows("fullSportRows", generateMatches("Football", 32), false);
-      renderRows("liveRows", generateMatches("Football", 22), true);
-      renderGames();
-      runSplash3s("SiniBET — Loading...");
+    </div>`;
+
+  let spTab = "Top", spCat = "Football", spTime = "All", homeSlideIdx = 0, casinoSlideIdx = 0, activeGameName = "";
+
+  function save(){ localStorage.setItem(KEY, JSON.stringify(state)); syncUI(); }
+  function syncUI(){
+    guestHdr.classList.toggle("hidden", state.loggedIn);
+    userHdr.classList.toggle("hidden", !state.loggedIn);
+    const fmt = "Br " + Number(state.balance||0).toFixed(2);
+    hdrBal.textContent = fmt;
+    if(stageBal) stageBal.textContent = fmt;
+  }
+  function showToast(m){ toast.textContent = m; toast.classList.remove("hidden"); clearTimeout(showToast._t); showToast._t = setTimeout(()=>toast.classList.add("hidden"),2200); }
+  function copyTxt(t){ navigator.clipboard?.writeText(t).catch(()=>{}); showToast("Copied: " + t); }
+  function scrollEl(id, x){ document.getElementById(id)?.scrollBy({left:x,behavior:"smooth"}); }
+  function scrollToId(id){ document.getElementById(id)?.scrollIntoView({behavior:"smooth"}); }
+  function openDrawer(id){ document.getElementById(id).classList.add("open"); }
+  function closeDrawer(id){ document.getElementById(id).classList.remove("open"); }
+  function goView(v){
+    document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));
+    document.getElementById("view-"+v)?.classList.add("active");
+    window.scrollTo(0,0);
+  }
+
+  function formatCountdown(sec){
+    const d = Math.floor(sec / 86400);
+    const h = String(Math.floor((sec % 86400) / 3600)).padStart(2,"0");
+    const m = String(Math.floor((sec % 3600) / 60)).padStart(2,"0");
+    const s = String(sec % 60).padStart(2,"0");
+    return `${d}d : ${h} : ${m} : ${s}`;
+  }
+  setInterval(()=>{
+    document.querySelectorAll(".live-countdown").forEach(el=>{
+      let sec = Number(el.dataset.sec || 244072) - 1;
+      if(sec < 0) sec = 244072;
+      el.dataset.sec = sec;
+      el.textContent = formatCountdown(sec);
     });
-  </script>
+  }, 1000);
+
+  function openTeleAmountStep(){
+    if(!state.loggedIn) return goView("register");
+    teleAmountPanel.classList.remove("hidden");
+  }
+  function pickDepAmt(val, el){
+    document.querySelectorAll(".amt-chip").forEach(c=>c.classList.remove("active"));
+    el.classList.add("active");
+    depPickInput.value = val;
+  }
+  function goTeleP2P(){
+    const amt = Number(depPickInput.value || 0);
+    if(amt < 100 || amt > 50000) return showToast("Amount must be 100 - 50,000 ETB");
+    depAmt.value = amt;
+    txStatus.className = "tx-status";
+    txStatus.textContent = "";
+    goView("depositP2P");
+  }
+
+  function syncDots(dotsId, el){
+    const idx = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
+    document.querySelectorAll(`#${dotsId} i`).forEach((d,i)=>d.classList.toggle("on", i===idx));
+  }
+  setInterval(()=>{
+    const h = document.getElementById("homeBannerCarousel");
+    if(h && h.offsetParent){ homeSlideIdx = (homeSlideIdx + 1) % 4; h.scrollTo({ left: homeSlideIdx * h.clientWidth, behavior: "smooth" }); }
+    const c = document.getElementById("casinoBannerCarousel");
+    if(c && c.offsetParent){ casinoSlideIdx = (casinoSlideIdx + 1) % 4; c.scrollTo({ left: casinoSlideIdx * c.clientWidth, behavior: "smooth" }); }
+  }, 4000);
+
+  function gameCard(g, idx){
+    const playing = 40 + ((idx * 37) % 420);
+    return `<div class="g-card" onclick="launchGame('${g.f}','${g.t}')"><div class="g-thumb"><img src="${g.i}" onerror="this.src='game1.jpg'" /></div><div class="g-meta"><span class="g-dot"></span>${playing} playing</div><div class="g-name">${g.t}</div></div>`;
+  }
+  function launchGame(f,t){
+    if(!state.loggedIn) return goView("register");
+    activeGameName = t;
+    stageTitle.textContent = t.toUpperCase();
+    gameFrame.src = `./${encodeURI(f)}/index.html?balance=${encodeURIComponent(state.balance)}`;
+    document.body.classList.add("game-open"); gameStage.classList.add("open");
+    syncUI();
+  }
+  function closeGame(){ gameFrame.src="about:blank"; gameStage.classList.remove("open"); document.body.classList.remove("game-open"); }
+
+  function roundBet(amt){
+    if(state.balance < amt) return showToast("Insufficient ETB balance");
+    state.balance -= amt;
+    state.bets.unshift({ match: activeGameName + " Bet", stake: amt, status: "Pending", time: "Just now" });
+    save(); showToast(`-${amt} ETB bet placed`);
+  }
+  function roundWin(amt){
+    state.balance += amt;
+    state.bets.unshift({ match: activeGameName + " Win", stake: amt, status: "Won", time: "Just now" });
+    save(); showToast(`+${amt} ETB added to wallet`);
+  }
+  function roundLoss(amt){
+    state.balance = Math.max(0, state.balance - amt);
+    state.bets.unshift({ match: activeGameName + " Loss", stake: amt, status: "Lost", time: "Just now" });
+    save(); showToast(`-${amt} ETB deducted`);
+  }
+
+  window.addEventListener("message", (ev)=>{
+    const d = ev.data;
+    if(!d || typeof d !== "object") return;
+    if(d.type === "ZUME_BET" && Number(d.amount) > 0) roundBet(Number(d.amount));
+    if(d.type === "ZUME_WIN" && Number(d.amount) > 0) roundWin(Number(d.amount));
+    if(d.type === "ZUME_LOSS" && Number(d.amount) > 0) roundLoss(Number(d.amount));
+  });
+
+  function renderHome(){
+    homePop.innerHTML = GAMES_81.slice(0,5).map(gameCard).join("");
+    homeAll.innerHTML = GAMES_81.slice(5,10).map(gameCard).join("");
+    homeZume.innerHTML = GAMES_81.slice(10,15).map(gameCard).join("");
+  }
+  function renderCasino(filter=""){
+    const sections = [
+      ["cQuick","Quick games",0],["cPop","Popular",5],["cSlots","Slots",10],
+      ["cBuy","Bonus Buy",15],["cWag","Bonus Wagering",20],["cNew","New",25],
+      ["cZume","ZUME Games",30],["cBuf","Buffalo Slots",35],["cOnly","Only on ZUME",40]
+    ];
+    const q = filter.trim().toLowerCase();
+    casinoSections.innerHTML = sections.map(([id,title,start])=>{
+      const list = q ? GAMES_81.filter(g=>g.t.toLowerCase().includes(q)).slice(0,5) : GAMES_81.slice(start,start+5);
+      return `<div class="game-block"><div class="sec-head" id="${id}"><span class="sec-title">${title}</span></div><div class="g-scroll">${list.map((g,i)=>gameCard(g,start+i)).join("")}</div></div>`;
+    }).join("");
+  }
+  function filterCasino(v){ renderCasino(v); }
+
+  function renderLeagueBadges(){
+    leagueBadges.innerHTML = LEAGUES_10.map(([name,flag,bg,code])=>`
+      <div class="lb-item" onclick="showToast('${name}')">
+        <div class="lb-circle" style="background:${bg}">
+          <img src="${flag}" alt="${code}" onerror="this.remove();this.parentElement.textContent='${code}'" />
+        </div>
+        <span>${name}</span>
+      </div>`).join("");
+  }
+  function renderSpCats(){
+    const cats = spTab==="Esports"
+      ? [["Esports",SPORT_BALL_PHOTOS.Esports],["CS2",SPORT_BALL_PHOTOS.Esports],["Dota 2",SPORT_BALL_PHOTOS.Esports],["LoL",SPORT_BALL_PHOTOS.Esports]]
+      : [["Football",SPORT_BALL_PHOTOS.Football],["Basketball",SPORT_BALL_PHOTOS.Basketball],["Tennis",SPORT_BALL_PHOTOS.Tennis],["Ice Hockey",SPORT_BALL_PHOTOS["Ice Hockey"]]];
+    spCatRow.innerHTML = cats.map(([n,img])=>`
+      <div class="sc-item ${spCat===n?'active':''}" onclick="spCat='${n}';renderSpCats();renderSports();">
+        <div class="sc-circle"><img src="${img}" alt="${n}" onerror="this.style.display='none'" /></div>
+        <span>${n}</span>
+      </div>`).join("");
+  }
+  function setSpTab(t,el){
+    spTab=t; document.querySelectorAll("#spTopTabs .ptab").forEach(b=>b.classList.remove("active")); el.classList.add("active");
+    if(t==="Esports") spCat="Esports"; else if(spCat==="Esports") spCat="Football";
+    renderSpCats(); renderSports();
+  }
+  function setSpTime(t,el){
+    spTime=t; document.querySelectorAll("#spTimeRow .ptab").forEach(b=>b.classList.remove("active")); el.classList.add("active");
+    renderSports();
+  }
+
+  function makeMatchCard(pair, idx, timeShift){
+    const [a,b] = pair;
+    const la = LOGO_POOL[(idx + timeShift) % LOGO_POOL.length], lb = LOGO_POOL[(idx + timeShift + 3) % LOGO_POOL.length];
+    const o1 = (1.35 + ((idx*17 + timeShift*9)%220)/100).toFixed(2);
+    const ox = (2.85 + ((idx*11 + timeShift*5)%120)/100).toFixed(2);
+    const o2 = (1.55 + ((idx*19 + timeShift*7)%240)/100).toFixed(2);
+    return `<div class="match-card">
+      <div class="mc-league"><span>${spTab} • ${spTime}</span><span class="mc-live-pill">LIVE</span></div>
+      <div class="mc-team"><span class="mc-tinfo"><img src="${la}" />${a}</span><strong>${(idx+timeShift)%3}</strong></div>
+      <div class="mc-team"><span class="mc-tinfo"><img src="${lb}" />${b}</span><strong>${(idx+timeShift+1)%3}</strong></div>
+      <div class="odds-row">
+        <div class="odd-btn" onclick="this.classList.toggle('picked')"><span>1</span><strong>${o1}</strong></div>
+        <div class="odd-btn" onclick="this.classList.toggle('picked')"><span>X</span><strong>${ox}</strong></div>
+        <div class="odd-btn" onclick="this.classList.toggle('picked')"><span>2</span><strong>${o2}</strong></div>
+      </div>
+    </div>`;
+  }
+
+  function renderSports(){
+    if(spTab==="Bet History"){
+      const extra = state.bets.slice(0,2);
+      const rows = extra.length ? extra : [
+        { match: "Arsenal vs Man City • 1X2", stake: 250, status: "Settled", time: "Yesterday" },
+        { match: "Real Madrid vs Barcelona • Over 2.5", stake: 500, status: "Settled", time: "2d ago" }
+      ];
+      sportsContent.innerHTML = `
+        <div class="form-card" style="text-align:center;padding:28px 16px;color:var(--muted);font-weight:800;">You have no betting history</div>
+        <div class="sec-head"><span class="sec-title">Recent Bets</span></div>
+        ${rows.map(r=>`<div class="hist-item"><div><strong>${r.match}</strong><div style="font-size:11.5px;color:var(--muted)">${r.time}</div></div><div style="text-align:right;"><strong style="color:var(--lime)">Br ${Number(r.stake).toFixed(2)}</strong><div style="font-size:11px;color:var(--muted)">${r.status}</div></div></div>`).join("")}
+      `;
+      return;
+    }
+
+    const basePairs = TAB_PAIRS[spTab] || TAB_PAIRS.Top;
+    const shift = TIME_OFFSET[spTime] || 0;
+    const rotated = basePairs.map((_,i)=>basePairs[(i + shift) % basePairs.length]);
+    const cols = [];
+    for(let c=0; c<4; c++){
+      const slice = rotated.slice(c*5, c*5+5);
+      if(!slice.length) continue;
+      cols.push(`<div class="sp-col">${slice.map((p,i)=>makeMatchCard(p, c*5+i, shift)).join("")}</div>`);
+    }
+
+    sportsContent.innerHTML = `
+      <div class="sec-head">
+        <span class="sec-title">${spTab} — ${spCat} (${spTime})</span>
+        <div class="sec-arrows">
+          <button class="arr-btn" onclick="scrollEl('spColsTrack',-338)">‹</button>
+          <button class="arr-btn" onclick="scrollEl('spColsTrack',338)">›</button>
+        </div>
+      </div>
+      <div class="sp-columns-scroll" id="spColsTrack">${cols.join("")}</div>
+    `;
+  }
+
+  function doRegister(){
+    if(rPass.value.length < 8) return showToast("Password must be at least 8 characters");
+    const rawPhone = rPhone.value.trim().replace(/^0/,"");
+    state.loggedIn = true; state.phone = "+251" + rawPhone; state.email = rEmail.value.trim(); save();
+    goView("regBonus");
+  }
+  function doSocialReg(provider){
+    state.loggedIn = true; save(); showToast("Registered with " + provider); goView("regBonus");
+  }
+  function doLogin(){ state.loggedIn = true; save(); goView("home"); showToast("Welcome to ZUME"); }
+
+  function validateTelebirrTx(tx){
+    const clean = tx.trim().toUpperCase();
+    if(!/^[A-Z0-9]{8,20}$/.test(clean)) return { ok:false, msg:"FAIL: Invalid Transaction ID format (8-20 alphanumeric chars required)" };
+    if(/^(0+|1+|12345678+|TEST+|FAKE+|AAAA+)$/.test(clean)) return { ok:false, msg:"FAIL: Unverified/test Transaction ID rejected" };
+    if(state.usedTx.includes(clean)) return { ok:false, msg:"FAIL: Transaction ID already used" };
+    return { ok:true, clean };
+  }
+
+  function confirmDeposit(){
+    const amt = Number(depAmt.value||0);
+    if(amt < 100 || amt > 50000){
+      txStatus.className = "tx-status err";
+      txStatus.textContent = "FAIL: Amount must be between 100 and 50,000 ETB";
+      return;
+    }
+    const res = validateTelebirrTx(depTx.value);
+    if(!res.ok){
+      txStatus.className = "tx-status err";
+      txStatus.textContent = res.msg;
+      return;
+    }
+    state.usedTx.push(res.clean);
+    state.balance += amt;
+    save();
+    txStatus.className = "tx-status ok";
+    txStatus.textContent = `VERIFIED: +${amt} ETB credited (TX ${res.clean})`;
+    showToast(`+${amt} ETB confirmed via AZEMERAW`);
+    setTimeout(()=>goView("home"), 900);
+  }
+
+  ["homeFooter","casinoFooter","fmFooter","sportsFooter"].forEach(id=>document.getElementById(id).innerHTML=FOOTER_HTML);
+  renderHome(); renderCasino(); renderLeagueBadges(); renderSpCats(); renderSports(); syncUI();
+</script>
 </body>
 </html>
