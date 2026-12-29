@@ -3,902 +3,933 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ZUME — Sports & Casino</title>
+  <title>Funny Bet</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <style>
     :root {
-      --bg: #0c212e;
-      --bg-deep: #081721;
-      --card: #153243;
-      --card-2: #1c3d52;
-      --blue: #0075ff;
-      --green: #22c55e;
-      --red: #ef4444;
-      --lime: #a3e635;
-      --text: #ffffff;
-      --muted: #8fa6b5;
-      --border: #1e4258;
+      --bg-dark: #191919;
+      --bg-light: #f2f3f5;
+      --pink: #e91e63;
+      --green: #16a34a;
+      --text-dark: #111827;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: #040d13; color: var(--text); display: flex; justify-content: center; min-height: 100vh; }
+    body { background: #0f0f0f; color: var(--text-dark); display: flex; justify-content: center; min-height: 100vh; }
     body.game-open { overflow: hidden !important; background: #000 !important; }
     body.game-open .app, body.game-open .overlay, body.game-open .toast { display: none !important; }
 
-    .app { width: 100%; max-width: 440px; min-height: 100vh; background: var(--bg); position: relative; padding-bottom: 84px; overflow-x: hidden; }
+    .app { width: 100%; max-width: 440px; min-height: 100vh; background: var(--bg-light); position: relative; padding-bottom: 74px; overflow-x: hidden; }
     .hidden { display: none !important; }
 
-    /* HEADER */
-    .top-hdr { position: sticky; top: 0; z-index: 200; background: rgba(12,33,46,0.96); backdrop-filter: blur(10px); padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
-    .brand-logo { font-size: 24px; font-weight: 900; font-style: italic; letter-spacing: 0.5px; color: #fff; cursor: pointer; text-decoration: none; }
-    .brand-logo span { color: var(--blue); }
+    .top-hdr { position: sticky; top: 0; z-index: 200; background: #1c1c1c; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #2d2d2d; }
+    .brand-text { font-size: 22px; font-weight: 900; font-style: italic; letter-spacing: -0.5px; cursor: pointer; text-decoration: none; }
+    .brand-text .f1 { color: var(--pink); }
+    .brand-text .f2 { color: #ffffff; }
     .hdr-right { display: flex; align-items: center; gap: 8px; }
-    .btn-login-top { background: var(--card); color: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 7px 13px; font-size: 13px; font-weight: 700; cursor: pointer; }
-    .btn-reg-top { background: var(--blue); color: #fff; border: none; border-radius: 8px; padding: 7px 13px; font-size: 13px; font-weight: 700; cursor: pointer; }
-    .wallet-pill { background: var(--card); border: 1px solid var(--border); border-radius: 10px; display: flex; align-items: center; overflow: hidden; cursor: pointer; }
-    .wallet-amt { padding: 6px 10px; font-size: 13px; font-weight: 800; color: #fff; }
-    .wallet-icon { background: var(--blue); padding: 7px 10px; color: #fff; font-size: 13px; }
-    .prof-btn { width: 34px; height: 34px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; }
-    .prof-btn::after { content: ""; width: 8px; height: 8px; background: #ff5b2e; border-radius: 50%; position: absolute; top: 3px; right: 3px; }
+    .btn-login-top { background: #2d2d2d; color: #fff; border: none; border-radius: 6px; padding: 7px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .btn-reg-top { background: var(--pink); color: #fff; border: none; border-radius: 6px; padding: 7px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .bal-badge { background: var(--pink); color: #fff; border: none; border-radius: 6px; padding: 6px 11px; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .prof-icon-btn { background: #2d2d2d; color: #fff; border: none; border-radius: 50%; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; font-size: 15px; }
+    .prof-icon-btn::after { content: ""; width: 8px; height: 8px; background: var(--pink); border-radius: 50%; position: absolute; top: 2px; right: 2px; }
+
+    .sub-hdr { background: #2b2b2b; color: #fff; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 800; }
+    .sub-hdr-left { display: flex; align-items: center; gap: 10px; }
+    .back-sq { background: #3f3f3f; color: #fff; border: none; border-radius: 6px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 
     .view { display: none; }
     .view.active { display: block; }
 
-    /* NORMAL MOBILE BANNERS (NO OVER-ZOOM, SMOOTH SLIDE) */
-    .banner-carousel { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 10px 12px 6px; scroll-behavior: smooth; }
-    .banner-carousel::-webkit-scrollbar { display: none; }
-    .b-slide { min-width: 100%; width: 100%; height: 158px; border-radius: 14px; overflow: hidden; position: relative; scroll-snap-align: start; flex-shrink: 0; background: linear-gradient(120deg, #102a3b, #004e92); cursor: pointer; border: 1px solid var(--border); }
-    .b-slide img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
-    .b-slide-overlay { position: absolute; inset: 0; padding: 14px 16px; background: linear-gradient(90deg, rgba(8,23,33,0.92) 0%, rgba(8,23,33,0.22) 100%); display: flex; flex-direction: column; justify-content: flex-end; }
-    .b-slide-overlay h3 { font-size: 18px; font-weight: 900; line-height: 1.15; }
-    .b-slide-overlay p { font-size: 12px; color: #cbd5e1; margin-top: 3px; }
-    .dots-row { display: flex; justify-content: center; gap: 6px; padding: 4px 0 12px; }
-    .dots-row i { width: 6px; height: 6px; border-radius: 50%; background: var(--border); display: inline-block; }
-    .dots-row i.on { width: 16px; border-radius: 4px; background: var(--blue); }
+    .league-strip { background: #1c1c1c; padding: 8px 10px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .ls-item { background: #2a2a2a; border-radius: 8px; padding: 8px 4px; text-align: center; color: #fff; font-size: 10px; font-weight: 700; cursor: pointer; }
+    .ls-item i { font-size: 16px; display: block; margin-bottom: 4px; color: #e5e7eb; }
 
-    /* COMPACT & SPACED GAME SECTIONS */
-    .game-block { margin-bottom: 30px; padding-bottom: 12px; border-bottom: 1px solid rgba(30,66,88,0.5); }
-    .sec-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 12px 10px; }
-    .sec-title { font-size: 15.5px; font-weight: 800; display: flex; align-items: center; gap: 6px; cursor: pointer; }
-    .sec-arrows { display: flex; gap: 6px; }
-    .arr-btn { width: 28px; height: 28px; border-radius: 8px; background: var(--card); border: 1px solid var(--border); color: var(--muted); display: flex; align-items: center; justify-content: center; font-size: 12px; cursor: pointer; }
+    .h-scroll { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 10px 12px; }
+    .h-scroll::-webkit-scrollbar { display: none; }
 
-    .g-scroll { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 0 12px 8px; }
-    .g-scroll::-webkit-scrollbar { display: none; }
-    .g-card { min-width: 96px; width: 96px; flex-shrink: 0; cursor: pointer; }
-    .g-thumb { width: 96px; height: 118px; border-radius: 12px; overflow: hidden; background: var(--card); border: 1px solid var(--border); }
-    .g-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .g-meta { display: flex; align-items: center; gap: 4px; font-size: 10px; color: var(--muted); margin-top: 4px; font-weight: 600; }
-    .g-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
-    .g-name { font-size: 11px; font-weight: 700; color: #fff; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    /* BANNERS 1 - 8: STRICT EQUAL SIZE (112px x 84px) */
+    .promo-sq { width: 112px; min-width: 112px; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.08); cursor: pointer; text-align: center; flex-shrink: 0; }
+    .promo-sq img { width: 112px; height: 84px; object-fit: cover; display: block; }
+    .promo-sq span { display: block; padding: 7px 6px; font-size: 11.5px; font-weight: 700; color: #111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .hd-banner-4k { margin: 20px 12px; border-radius: 16px; overflow: hidden; background: linear-gradient(135deg, #0b2436, #005bb5 60%, #16a34a); border: 1px solid var(--border); padding: 18px 16px; cursor: pointer; }
-    .hd-tag { display: inline-block; background: #fff; color: #081721; font-size: 10.5px; font-weight: 900; padding: 3px 8px; border-radius: 6px; margin-bottom: 6px; }
-    .hd-banner-4k h3 { font-size: 20px; font-weight: 900; }
-    .hd-banner-4k p { font-size: 12px; color: #e2e8f0; margin-top: 3px; }
+    .banner-4-scroll { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 8px 12px; }
+    .banner-4-scroll::-webkit-scrollbar { display: none; }
+    .b-card-h { width: 112px; min-width: 112px; height: 84px; flex-shrink: 0; border-radius: 12px; overflow: hidden; background: #1c1c1c; position: relative; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .b-card-h img { width: 112px; height: 84px; object-fit: cover; display: block; opacity: 0.94; }
+    .b-card-h span { position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, rgba(0,0,0,0.85)); color: #fff; padding: 5px 6px; font-size: 10.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .t-scroll { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0 12px 16px; }
-    .t-scroll::-webkit-scrollbar { display: none; }
-    .t-card { min-width: 312px; background: linear-gradient(135deg, #133144, #0c212e); border: 1px solid var(--border); border-radius: 16px; padding: 14px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; scroll-snap-align: start; }
-    .t-badge { display: inline-block; background: var(--blue); color: #fff; font-size: 10.5px; font-weight: 800; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
-    .t-card h4 { font-size: 13px; color: #cbd5e1; font-weight: 600; }
-    .t-prize { font-size: 20px; font-weight: 900; margin: 4px 0 8px; }
-    .t-timer { font-size: 11.5px; color: var(--muted); }
-    .t-timer strong { display: block; color: var(--lime); font-size: 13.5px; margin-top: 2px; font-variant-numeric: tabular-nums; }
-    .t-gift-photo { width: 96px; height: 96px; border-radius: 16px; object-fit: cover; border: 2px solid #fbbf24; box-shadow: 0 6px 16px rgba(0,0,0,0.4); flex-shrink: 0; background: #1c3d52; }
+    /* BANNERS 9 - 12: FULL-WIDTH EDGE-TO-EDGE LARGE */
+    .games-banner-full { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; width: 100%; margin: 0; gap: 0; padding: 0; }
+    .games-banner-full::-webkit-scrollbar { display: none; }
+    .g-b-slide { min-width: 100%; width: 100%; flex-shrink: 0; scroll-snap-align: start; position: relative; background: #111; cursor: pointer; }
+    .g-b-slide img { width: 100%; height: 228px; object-fit: cover; display: block; }
+    .g-b-slide .g-b-overlay { position: absolute; bottom: 0; left: 0; right: 0; padding: 16px 16px 14px; background: linear-gradient(transparent, rgba(0,0,0,0.88)); display: flex; justify-content: space-between; align-items: flex-end; }
+    .g-b-slide .g-b-overlay span { color: #fff; font-size: 17px; font-weight: 900; letter-spacing: 0.3px; }
+    .g-b-slide .g-b-btn { background: var(--pink); color: #fff; border: none; border-radius: 6px; padding: 8px 14px; font-size: 12px; font-weight: 800; }
+    .g-b-dots { display: flex; justify-content: center; gap: 6px; padding: 8px 0 12px; background: #1c1c1c; }
+    .g-b-dots i { width: 7px; height: 7px; border-radius: 50%; background: #4b5563; display: inline-block; }
+    .g-b-dots i.on { width: 18px; border-radius: 4px; background: var(--pink); }
 
-    .crypto-box { margin: 16px 12px; background: linear-gradient(135deg, #122c3d, #0d212f); border: 1px solid var(--border); border-radius: 16px; padding: 14px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
-    .crypto-left { display: flex; align-items: center; gap: 12px; }
-    .crypto-coin { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, #f59e0b, #fbbf24); color: #111; font-weight: 900; font-size: 15px; display: flex; align-items: center; justify-content: center; }
+    .sport-hero-banner { margin: 10px 12px 2px; border-radius: 12px; overflow: hidden; position: relative; background: linear-gradient(120deg, #1c1c1c, #4d0e26); color: #fff; }
+    .sport-hero-banner img { width: 100%; height: 132px; object-fit: cover; opacity: 0.72; display: block; }
+    .sport-hero-overlay { position: absolute; inset: 0; padding: 14px; display: flex; flex-direction: column; justify-content: flex-end; background: linear-gradient(transparent, rgba(0,0,0,0.78)); }
+    .sport-hero-overlay h3 { font-size: 17px; font-weight: 900; }
+    .sport-hero-overlay p { font-size: 12px; color: #e5e7eb; }
 
-    /* CASINO */
-    .pill-tabs { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 10px 12px; }
-    .pill-tabs::-webkit-scrollbar { display: none; }
-    .ptab { background: var(--card); color: var(--muted); border: 1px solid var(--border); border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; flex-shrink: 0; }
-    .ptab.active { background: var(--card-2); color: #fff; border-color: #2f5b78; }
-    .search-box { margin: 8px 12px 18px; background: var(--bg-deep); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; }
-    .search-box input { background: none; border: none; color: #fff; width: 100%; outline: none; font-size: 13.5px; }
+    .sec-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 12px 6px; font-size: 15px; font-weight: 800; }
+    .sec-head .more { color: #374151; font-size: 12.5px; font-weight: 700; cursor: pointer; }
 
-    /* SPORTS */
-    .league-badge-row { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 6px 12px 10px; }
-    .league-badge-row::-webkit-scrollbar { display: none; }
-    .lb-item { min-width: 78px; text-align: center; cursor: pointer; flex-shrink: 0; scroll-snap-align: start; }
-    .lb-circle { width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 5px; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900; color: #fff; border: 2px solid rgba(255,255,255,0.25); background: var(--card-2); }
-    .lb-circle img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .lb-item span { font-size: 10.5px; color: var(--muted); font-weight: 700; display: block; line-height: 1.2; }
+    .ls-toggle { display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 6px; padding: 8px 12px; align-items: center; }
+    .lst-btn { background: #e5e7eb; border: none; border-radius: 8px; padding: 10px; font-size: 13.5px; font-weight: 800; color: #374151; cursor: pointer; }
+    .lst-btn.active { background: #fff; color: #111; border-bottom: 3px solid var(--pink); }
+    .lst-ic { background: #e5e7eb; border: none; border-radius: 8px; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; color: #374151; cursor: pointer; }
 
-    .sport-cat-row { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; padding: 8px 12px 10px; }
-    .sport-cat-row::-webkit-scrollbar { display: none; }
-    .sc-item { min-width: 72px; text-align: center; cursor: pointer; flex-shrink: 0; }
-    .sc-circle { width: 58px; height: 58px; border-radius: 50%; overflow: hidden; background: #fff; border: 2px solid var(--border); margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; position: relative; }
-    .sc-circle img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .sc-item.active .sc-circle { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(0,117,255,0.4); }
-    .sc-item span { font-size: 11px; color: var(--muted); font-weight: 700; }
-    .sc-item.active span { color: #fff; }
+    .match-card { background: #fff; border-radius: 12px; padding: 11px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); border: 1px solid #e5e7eb; color: #111; }
+    .match-card.horiz { min-width: 285px; flex-shrink: 0; }
+    .match-card.vert { margin: 0 12px 10px; }
+    .mc-top { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: #4b5563; margin-bottom: 8px; }
+    .mc-team-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 13.5px; font-weight: 700; }
+    .mc-tleft { display: flex; align-items: center; gap: 8px; }
+    .mc-tleft img { width: 24px; height: 24px; object-fit: cover; border-radius: 50%; border: 1px solid #e5e7eb; }
+    .odds-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+    .odd-b { background: #f3f4f6; border: 1px solid #e5e7eb; border-radius: 7px; padding: 7px 6px; text-align: center; cursor: pointer; }
+    .odd-b small { display: block; font-size: 10px; color: #6b7280; font-weight: 700; }
+    .odd-b strong { font-size: 12.5px; color: #111; }
+    .odd-b.picked { background: var(--pink); border-color: var(--pink); }
+    .odd-b.picked small, .odd-b.picked strong { color: #fff; }
 
-    .sp-columns-scroll { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; padding: 0 12px 14px; }
-    .sp-columns-scroll::-webkit-scrollbar { display: none; }
-    .sp-col { min-width: 326px; width: 326px; flex-shrink: 0; scroll-snap-align: start; display: flex; flex-direction: column; gap: 9px; }
+    .game-card-h { min-width: 148px; flex-shrink: 0; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.08); cursor: pointer; }
+    .game-card-h img { width: 100%; height: 100px; object-fit: cover; display: block; }
+    .game-card-h .gn { padding: 7px 8px; font-size: 12px; font-weight: 700; color: #111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .match-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 11px 12px; }
-    .mc-league { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; margin-bottom: 7px; }
-    .mc-live-pill { display: inline-flex; align-items: center; gap: 5px; background: rgba(239,68,68,0.18); color: #f87171; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; }
-    .mc-team { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; font-size: 13px; font-weight: 700; }
-    .mc-tinfo { display: flex; align-items: center; gap: 8px; }
-    .mc-tinfo img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; background: #fff; }
-    .odds-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
-    .odd-btn { background: var(--bg-deep); border: 1px solid var(--border); border-radius: 8px; padding: 7px 6px; display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: #fff; cursor: pointer; }
-    .odd-btn span { color: var(--muted); font-weight: 700; }
-    .odd-btn strong { font-weight: 800; }
-    .odd-btn.picked { background: var(--blue); border-color: var(--blue); }
-    .odd-btn.picked span { color: #dbeafe; }
+    .games-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; padding: 0 12px 12px; }
+    .gcard-dark { background: #2d2d2d; border-radius: 10px; overflow: hidden; cursor: pointer; }
+    .gcard-dark img { width: 100%; height: 118px; object-fit: cover; display: block; }
+    .gcard-dark .gn { padding: 7px 8px; font-size: 12px; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .hist-item { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin: 0 12px 10px; display: flex; justify-content: space-between; align-items: center; }
+    .sport-pills { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 10px 12px; background: #252525; }
+    .sport-pills::-webkit-scrollbar { display: none; }
+    .sp-pill { background: #fff; color: #111; border: none; border-radius: 10px; padding: 8px 14px; font-size: 12px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 82px; cursor: pointer; flex-shrink: 0; }
+    .sp-pill.active { background: var(--pink); color: #fff; }
 
-    /* FREE MONEY */
-    .fm-hero-img { margin: 10px 12px; border-radius: 18px; overflow: hidden; position: relative; border: 1px solid var(--border); background: linear-gradient(135deg, #1b3b55, #0a1b26); min-height: 290px; }
-    .fm-hero-img img { width: 100%; height: 290px; object-fit: cover; display: block; }
-    .fm-hero-ov { position: absolute; inset: 0; padding: 18px; background: linear-gradient(180deg, rgba(8,23,33,0.12) 0%, rgba(8,23,33,0.95) 100%); display: flex; flex-direction: column; justify-content: flex-end; }
-    .fm-hero-ov h2 { font-size: 21px; font-weight: 900; margin: 4px 0; }
-    .fm-hero-ov p { font-size: 12px; color: #cbd5e1; margin-bottom: 12px; }
+    .reg-wrap { background: #f2f3f5; padding: 14px 12px 24px; min-height: calc(100vh - 110px); }
+    .reg-banner { background: linear-gradient(120deg, #1c1c1c, #3b0d1e); border-radius: 12px; padding: 16px; color: #fff; margin-bottom: 14px; }
+    .reg-banner h3 { font-size: 16px; margin-top: 6px; }
+    .reg-banner .amt { color: var(--pink); font-size: 20px; font-weight: 900; }
+    .reg-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; }
+    .reg-tab { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 9px 4px; text-align: center; font-size: 10.5px; font-weight: 700; color: #374151; }
+    .reg-tab.active { background: #1c1c1c; color: #fff; border-color: #1c1c1c; }
+    .reg-tab i { display: block; font-size: 16px; margin-bottom: 4px; }
+    .step-dots { display: flex; align-items: center; justify-content: center; margin: 10px 0 4px; }
+    .s-circle { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--pink); background: #fff; color: #fff; font-size: 10px; display: flex; align-items: center; justify-content: center; font-weight: 900; }
+    .s-circle.done { background: var(--pink); }
+    .s-line { width: 42px; height: 2px; background: var(--pink); }
+    .ctrl { width: 100%; background: #fff; border: 1px solid #d1d5db; border-radius: 8px; padding: 12px; font-size: 14px; margin-bottom: 10px; color: #111; }
+    .ctrl-label { display: block; font-size: 11.5px; font-weight: 700; color: #6b7280; margin-bottom: 4px; }
+    .btn-pink { width: 100%; background: var(--pink); color: #fff; border: none; border-radius: 8px; padding: 13px; font-size: 14px; font-weight: 800; cursor: pointer; text-transform: uppercase; }
+    .btn-gray { width: 100%; background: #e5e7eb; color: #111; border: none; border-radius: 8px; padding: 13px; font-size: 14px; font-weight: 800; cursor: pointer; text-transform: uppercase; }
 
-    /* FORMS */
-    .form-card { margin: 12px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
-    .ctrl-label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
-    .ctrl { width: 100%; background: var(--bg-deep); border: 1px solid var(--border); border-radius: 10px; padding: 12px; color: #fff; font-size: 14px; margin-bottom: 12px; outline: none; }
-    .phone-row { display: flex; align-items: center; gap: 8px; background: var(--bg-deep); border: 1px solid var(--border); border-radius: 10px; padding: 0 10px; margin-bottom: 12px; }
-    .et-prefix { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 800; color: #fff; padding-right: 8px; border-right: 1px solid var(--border); }
-    .et-flag-img { width: 24px; height: 16px; border-radius: 2px; object-fit: cover; display: block; }
-    .et-flag-fb { width: 24px; height: 16px; border-radius: 2px; background: linear-gradient(180deg, #078930 0 33%, #fcdd09 33% 66%, #da121a 66% 100%); display: inline-block; }
-    .phone-row input { flex: 1; background: none; border: none; color: #fff; padding: 12px 4px; font-size: 14px; outline: none; }
-    .social-reg-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 14px; }
-    .soc-reg-btn { background: var(--bg-deep); border: 1px solid var(--border); border-radius: 10px; height: 42px; color: #fff; font-size: 17px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .captcha-box { background: #fff; border-radius: 16px; padding: 18px 16px 16px; width: 92%; max-width: 376px; margin: auto; text-align: center; position: relative; box-shadow: 0 14px 36px rgba(0,0,0,0.45); }
+    .cap-close { position: absolute; top: 12px; right: 14px; background: none; border: none; font-size: 22px; color: #374151; cursor: pointer; }
+    .captcha-box h3 { font-size: 18px; font-weight: 800; color: #111; margin-top: 2px; }
+    .captcha-box p { font-size: 13px; color: #4b5563; margin-top: 5px; }
+    .goal-stage-svg { position: relative; width: 100%; height: 182px; border-radius: 12px; margin: 14px 0 12px; overflow: hidden; background: linear-gradient(180deg, #b81d46 0%, #681228 55%, #2b2b2b 100%); }
+    .goal-stage-svg svg { width: 100%; height: 100%; display: block; }
+    .goal-status { font-size: 12px; font-weight: 800; min-height: 18px; margin-bottom: 8px; color: #374151; }
+    .goal-status.ok { color: var(--green); }
+    .goal-status.err { color: var(--pink); }
+    .slider-track { position: relative; width: 100%; height: 46px; border-radius: 10px; background: repeating-linear-gradient(90deg, #e5e7eb 0px, #e5e7eb 14px, #f3f4f6 14px, #f3f4f6 28px); border: 1px solid #d1d5db; user-select: none; touch-action: none; overflow: hidden; }
+    .slider-thumb { position: absolute; top: 3px; left: 3px; width: 64px; height: 38px; border-radius: 8px; background: #222222; color: #fff; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 15px; font-weight: 900; cursor: grab; box-shadow: 0 3px 10px rgba(0,0,0,0.3); }
+    .slider-thumb:active { cursor: grabbing; background: var(--pink); }
 
-    .btn-blue { width: 100%; background: var(--blue); color: #fff; border: none; border-radius: 10px; padding: 13px; font-size: 14px; font-weight: 800; cursor: pointer; }
-    .btn-lime { width: 100%; background: var(--lime); color: #0c1702; border: none; border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 900; cursor: pointer; }
-    .tele-only-btn { background: #ffffff; border-radius: 14px; padding: 18px 14px; display: flex; align-items: center; justify-content: center; cursor: pointer; margin: 10px 0 14px; width: 160px; }
-    .tele-only-btn img { max-height: 54px; max-width: 100%; object-fit: contain; display: block; }
-    .amt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-    .amt-chip { background: var(--bg-deep); border: 1px solid var(--border); color: #fff; border-radius: 10px; padding: 10px 6px; font-size: 13px; font-weight: 800; cursor: pointer; }
-    .amt-chip.active { background: var(--blue); border-color: var(--blue); }
+    .tele-logo-only { background: #fff; border-radius: 14px; overflow: hidden; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 24px 16px; border: 2px solid var(--pink); box-shadow: 0 4px 14px rgba(0,0,0,0.12); }
+    .tele-logo-only img { width: 100%; max-height: 130px; object-fit: contain; display: block; }
 
-    /* POST-REGISTER FULL FOOTBALL BONUS PAGE */
-    .reg-bonus-full { min-height: calc(100vh - 60px); background: linear-gradient(180deg, #071924 0%, #0d3b2e 55%, #081721 100%); display: flex; flex-direction: column; justify-content: space-between; padding: 16px; }
-    .football-stage { border-radius: 18px; overflow: hidden; border: 1px solid rgba(255,255,255,0.16); background: #06131c; }
-    .football-stage img { width: 100%; height: 240px; object-fit: cover; display: block; }
+    .site-footer { background: #1c1c1c; color: #d1d5db; padding: 18px 14px 26px; margin-top: 14px; }
+    .ft-card { background: #2b2b2b; border-radius: 12px; padding: 14px; display: flex; align-items: center; gap: 12px; margin-bottom: 10px; cursor: pointer; color: #fff; }
+    .ft-copy { text-align: center; font-size: 12px; color: #9ca3af; margin: 12px 0 8px; }
+    .ft-legal { font-size: 10.5px; color: #6b7280; line-height: 1.5; text-align: center; }
 
-    /* P2P TELEBIRR PAGE */
-    .p2p-wrap { background: #f3f4f6; color: #111827; min-height: calc(100vh - 60px); padding: 16px 14px 30px; }
-    .p2p-box { background: #fff; border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
-    .p2p-num { background: #f3f4f6; border-radius: 10px; padding: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 17px; font-weight: 900; margin: 8px 0; }
-    .tx-status { font-size: 12.5px; font-weight: 800; padding: 8px 10px; border-radius: 8px; margin-bottom: 10px; display: none; }
-    .tx-status.err { display: block; background: #fee2e2; color: #991b1b; }
-    .tx-status.ok { display: block; background: #dcfce7; color: #166534; }
+    .bot-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 440px; background: #fff; border-top: 1px solid #e5e7eb; display: grid; grid-template-columns: repeat(5, 1fr); padding: 7px 0 9px; z-index: 300; align-items: center; }
+    .bnav-item { background: none; border: none; color: #4b5563; font-size: 10.5px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+    .bnav-item i { font-size: 17px; }
+    .bnav-item.active { color: var(--pink); }
+    .slip-circle { width: 42px; height: 42px; border-radius: 50%; background: #d1d5db; color: #1f2937; display: flex; align-items: center; justify-content: center; margin-top: -12px; border: 3px solid #fff; }
 
-    /* FOOTER */
-    .site-footer { padding: 18px 12px 24px; border-top: 1px solid var(--border); margin-top: 16px; background: var(--bg-deep); }
-    .ft-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; cursor: pointer; }
-    .ft-card h4 { font-size: 15px; font-weight: 800; }
-    .ft-card p { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .ft-socials { display: flex; justify-content: space-between; gap: 6px; margin: 14px 0; }
-    .ft-soc { width: 40px; height: 40px; border-radius: 10px; background: var(--card); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 17px; cursor: pointer; }
-    .ft-bottom { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; font-size: 12px; color: var(--muted); }
-    .qr-badge { background: #fff; color: #111; border-radius: 8px; padding: 6px 10px; display: flex; align-items: center; gap: 8px; font-size: 10.5px; font-weight: 800; }
-
-    /* BOTTOM NAV */
-    .bot-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 440px; background: #0d2230; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 0 10px; z-index: 300; }
-    .bnav { background: none; border: none; color: var(--muted); font-size: 10.5px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
-    .bnav i { font-size: 18px; }
-    .bnav.active { color: #fff; }
-    .nav-ball-dot { width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ffffff 0%, #e5e7eb 60%, #111827 100%); border: 1.5px solid #0f172a; display: inline-flex; align-items: center; justify-content: center; color: #0f172a; font-size: 10px; font-weight: 900; }
-
-    /* DRAWER / MODAL */
-    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 900; display: none; align-items: center; justify-content: center; }
+    .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 900; display: none; align-items: center; justify-content: center; }
     .overlay.open { display: flex; }
-    .drawer { width: 100%; max-width: 440px; height: 100%; background: var(--bg); overflow-y: auto; padding: 14px; }
-    .m-row { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 13px 14px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; cursor: pointer; font-weight: 700; font-size: 14px; }
-    .m-row .ml { display: flex; align-items: center; gap: 12px; }
-    .m-row i { color: var(--muted); width: 20px; text-align: center; }
-    .modal-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 18px; width: 95%; max-width: 416px; text-align: center; }
-    .modal-photo { width: 100%; height: 240px; border-radius: 14px; object-fit: cover; margin-bottom: 14px; border: 1px solid var(--border); }
+    .drawer-sheet { width: 100%; max-width: 440px; height: 100%; background: #f2f3f5; overflow-y: auto; color: #111; }
+    .menu-hdr-bar { background: #fff; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e5e7eb; position: sticky; top: 0; z-index: 10; }
+    .menu-search-wrap { background: #fff; padding: 10px 12px; border-bottom: 1px solid #e5e7eb; }
+    .menu-search-box { display: flex; align-items: center; background: #f3f4f6; border-radius: 8px; padding: 8px 12px; gap: 8px; }
+    .menu-search-box input { border: none; background: transparent; width: 100%; font-size: 13.5px; outline: none; }
+    .menu-row { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; background: #fff; border-bottom: 1px solid #e5e7eb; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+    .menu-row .ml { display: flex; align-items: center; gap: 12px; }
+    .menu-row i { width: 20px; text-align: center; color: #1f2937; }
+    .menu-sec { padding: 7px 16px; font-size: 11px; font-weight: 800; color: #6b7280; background: #e5e7eb; text-transform: uppercase; }
 
-    .float-bonus { position: fixed; left: 12px; bottom: 82px; width: 62px; height: 62px; border-radius: 18px; overflow: hidden; border: 2px solid #fbbf24; z-index: 250; cursor: pointer; box-shadow: 0 8px 20px rgba(0,0,0,0.55); background: #1c3d52; padding: 0; }
-    .float-bonus img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .dep-modal-card { background: #fff; width: 92%; max-width: 390px; border-radius: 12px; padding: 16px; color: #111; max-height: 92vh; overflow-y: auto; }
+    .tele-note { background: #dbeafe; color: #1e3a8a; border-radius: 8px; padding: 10px 12px; font-size: 12px; line-height: 1.45; margin: 10px 0; }
 
     .game-stage { position: fixed; inset: 0; width: 100vw; height: 100dvh; background: #000; z-index: 99999; display: none; flex-direction: column; }
     .game-stage.open { display: flex; }
-    .game-stage-bar { flex-shrink: 0; display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; background: var(--bg-deep); color: #fff; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
-    .stage-actions { display: flex; align-items: center; gap: 6px; }
-    .stage-btn { border: none; border-radius: 7px; padding: 6px 10px; font-size: 12px; font-weight: 800; cursor: pointer; color: #fff; }
+    .game-stage-bar { flex-shrink: 0; display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #1c1c1c; color: #fff; }
     .game-stage iframe { flex: 1; width: 100%; height: 100%; border: none; background: #000; }
 
-    .toast { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); background: #153243; color: #fff; padding: 9px 16px; border-radius: 999px; font-size: 12px; font-weight: 700; z-index: 2000; border: 1px solid var(--blue); }
+    .toast { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); background: #111827; color: #fff; padding: 9px 16px; border-radius: 999px; font-size: 12px; font-weight: 700; z-index: 2000; border: 1px solid var(--pink); }
+
+    .sports-popup { position: fixed; bottom: 68px; left: 12px; background: #fff; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.32); padding: 6px; z-index: 400; width: 148px; }
+    .sp-pop-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 100%; background: none; border: none; padding: 8px 4px; font-size: 11px; font-weight: 700; color: #111; border-bottom: 1px solid #f3f4f6; cursor: pointer; }
+    .sp-pop-btn i { font-size: 15px; }
+    .sp-pop-x { display: flex; align-items: center; justify-content: center; width: 100%; background: none; border: none; padding: 7px 0 3px; font-size: 17px; color: #111; cursor: pointer; }
   </style>
 </head>
 <body>
 <div class="app" id="appRoot">
   <header class="top-hdr">
-    <a class="brand-logo" onclick="goView('home')">ZUME<span>.</span></a>
+    <a class="brand-text" onclick="goView('home')"><span class="f1">Funny</span> <span class="f2">Bet</span></a>
     <div class="hdr-right" id="guestHdr">
       <button type="button" class="btn-login-top" onclick="goView('login')">Log in</button>
-      <button type="button" class="btn-reg-top" onclick="goView('register')">Register</button>
+      <button type="button" class="btn-reg-top" onclick="startReg()">Registration</button>
     </div>
     <div class="hdr-right hidden" id="userHdr">
-      <div class="wallet-pill" onclick="goView('deposit')">
-        <span class="wallet-amt" id="hdrBal">Br 0.00</span>
-        <span class="wallet-icon"><i class="fa-solid fa-wallet"></i></span>
-      </div>
-      <button type="button" class="prof-btn" onclick="openDrawer('menuDrawer')"><i class="fa-solid fa-bell"></i></button>
+      <button type="button" class="bal-badge" onclick="goView('deposit')" id="hdrBal">0 ETB</button>
+      <button type="button" class="prof-icon-btn" onclick="openDrawer('profileDrawer')"><i class="fa-solid fa-user"></i></button>
     </div>
   </header>
 
   <!-- HOME -->
   <section class="view active" id="view-home">
-    <div class="banner-carousel" id="homeBannerCarousel" onscroll="syncDots('homeDots',this)">
-      <div class="b-slide" onclick="goView('freemoney')"><img src="banner1.jpg" onerror="this.style.display='none'" /><div class="b-slide-overlay"><h3>LUCKY DRIVE</h3><p>1M USDT New Year Rush</p></div></div>
-      <div class="b-slide" onclick="goView('casino')"><img src="banner2.jpg" onerror="this.style.display='none'" /><div class="b-slide-overlay"><h3>ZUME CASINO</h3><p>81 Top Slots & Crash Games</p></div></div>
-      <div class="b-slide" onclick="goView('sports')"><img src="banner3.jpg" onerror="this.style.display='none'" /><div class="b-slide-overlay"><h3>SPORTS BONUS</h3><p>100% Bonus up to 2,500 ETB</p></div></div>
-      <div class="b-slide" onclick="goView('freemoney')"><img src="banner4.jpg" onerror="this.style.display='none'" /><div class="b-slide-overlay"><h3>VIP REWARDS</h3><p>Daily Points & Free Spins</p></div></div>
-    </div>
-    <div class="dots-row" id="homeDots"><i class="on"></i><i></i><i></i><i></i></div>
-
-    <div class="game-block">
-      <div class="sec-head"><span class="sec-title" onclick="goView('casino')">Popular <i class="fa-solid fa-chevron-right" style="font-size:12px;color:var(--muted)"></i></span><div class="sec-arrows"><button class="arr-btn" onclick="scrollEl('homePop',-220)">‹</button><button class="arr-btn" onclick="scrollEl('homePop',220)">›</button></div></div>
-      <div class="g-scroll" id="homePop"></div>
+    <div class="league-strip">
+      <div class="ls-item" onclick="goView('sports');setSportCat('Football')"><i class="fa-solid fa-trophy"></i>Champions</div>
+      <div class="ls-item" onclick="goView('sports');setSportCat('Football')"><i class="fa-solid fa-shield-halved"></i>Europa</div>
+      <div class="ls-item" onclick="goView('sports');setSportCat('Football')"><i class="fa-solid fa-crown"></i>Premier</div>
+      <div class="ls-item" onclick="goView('sports');setSportCat('Football')"><i class="fa-solid fa-futbol"></i>LaLiga</div>
     </div>
 
-    <div class="game-block">
-      <div class="sec-head"><span class="sec-title" onclick="goView('casino')">All games <i class="fa-solid fa-chevron-right" style="font-size:12px;color:var(--muted)"></i></span><div class="sec-arrows"><button class="arr-btn" onclick="scrollEl('homeAll',-220)">‹</button><button class="arr-btn" onclick="scrollEl('homeAll',220)">›</button></div></div>
-      <div class="g-scroll" id="homeAll"></div>
+    <!-- BANNERS 5 - 8 (112x84) -->
+    <div class="h-scroll">
+      <div class="promo-sq" onclick="goView('promo')"><img src="banner5.jpg" onerror="this.src='game1.jpg'" /><span>Welcome bonus</span></div>
+      <div class="promo-sq" onclick="window.open('https://t.me/SupportAccount','_blank')"><img src="banner6.jpg" onerror="this.src='game2.jpg'" /><span>Get gifts on TG!</span></div>
+      <div class="promo-sq" onclick="goView('sports');setSportCat('Basketball')"><img src="banner7.jpg" onerror="this.src='game3.jpg'" /><span>NBA Specials</span></div>
+      <div class="promo-sq" onclick="openGamesWithTitle('GAMES')"><img src="banner8.jpg" onerror="this.src='game4.jpg'" /><span>Higher Odds</span></div>
     </div>
 
-    <div class="game-block">
-      <div class="sec-head"><span class="sec-title" onclick="goView('casino')">ZUME games <i class="fa-solid fa-chevron-right" style="font-size:12px;color:var(--muted)"></i></span><div class="sec-arrows"><button class="arr-btn" onclick="scrollEl('homeZume',-220)">‹</button><button class="arr-btn" onclick="scrollEl('homeZume',220)">›</button></div></div>
-      <div class="g-scroll" id="homeZume"></div>
+    <!-- BANNERS 1 - 4 (112x84) -->
+    <div class="banner-4-scroll">
+      <div class="b-card-h" onclick="openGamesWithTitle('GAMES')"><img src="banner1.jpg" onerror="this.src='game5.jpg'" /><span>Luck of Tiger</span></div>
+      <div class="b-card-h" onclick="openGamesWithTitle('CASINO')"><img src="banner2.jpg" onerror="this.src='game6.jpg'" /><span>Casino Island</span></div>
+      <div class="b-card-h" onclick="openGamesWithTitle('GAMES')"><img src="banner3.jpg" onerror="this.src='game7.jpg'" /><span>Serengeti Sunrise</span></div>
+      <div class="b-card-h" onclick="openGamesWithTitle('GAMES')"><img src="banner4.jpg" onerror="this.src='game8.jpg'" /><span>Big Bang Bounty</span></div>
     </div>
 
-    <div class="hd-banner-4k" onclick="goView('casino')">
-      <span class="hd-tag">4K ULTRA HD</span>
-      <h3>ZUME GAMES ARENA</h3>
-      <p>Crystal-clear graphics, instant crash rounds & 81+ games</p>
+    <div class="ls-toggle">
+      <button type="button" class="lst-btn active" onclick="goView('sports');setSportMode('live')">Live</button>
+      <button type="button" class="lst-btn" onclick="goView('sports');setSportMode('sports')">Sports</button>
+      <button type="button" class="lst-ic" onclick="goView('sports')"><i class="fa-regular fa-star"></i></button>
+      <button type="button" class="lst-ic" onclick="openGamesWithTitle('GAMES')"><i class="fa-solid fa-magnifying-glass"></i></button>
     </div>
 
-    <div class="sec-head"><span class="sec-title">Starting soon</span><button class="ptab" style="padding:5px 10px;font-size:11.5px;" onclick="openDrawer('bonusModal')">Gift ›</button></div>
-    <div class="t-scroll">
-      <div class="t-card" onclick="openDrawer('bonusModal')" style="cursor:pointer;">
-        <div>
-          <span class="t-badge">Starting soon</span>
-          <h4>New Year Rush: Day 27</h4>
-          <div class="t-prize">4K USDT</div>
-          <div class="t-timer">Starts in<strong class="live-countdown" data-sec="244072">2d : 47 : 52</strong></div>
-        </div>
-        <img class="t-gift-photo" src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=400&q=85" onerror="this.src='gift.jpg'" alt="Gift" />
-      </div>
-      <div class="t-card" onclick="openDrawer('bonusModal')" style="cursor:pointer;">
-        <div>
-          <span class="t-badge">Starting soon</span>
-          <h4>ZUME Weekly Drop</h4>
-          <div class="t-prize">2500K USDT</div>
-          <div class="t-timer">Starts in<strong class="live-countdown" data-sec="244072">2d : 47 : 52</strong></div>
-        </div>
-        <img class="t-gift-photo" src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=400&q=85" onerror="this.src='gift.jpg'" alt="Gift" />
-      </div>
-    </div>
+    <div class="sec-head"><span>Live</span><span class="more" onclick="goView('sports');setSportMode('live')">More Live &gt;&gt;</span></div>
+    <div class="h-scroll" id="homeLiveScroll"></div>
 
-    <div class="crypto-box" onclick="goView('freemoney')">
-      <div class="crypto-left">
-        <div class="crypto-coin">Z</div>
-        <div><strong style="font-size:14px;">ZUME Crypto (ZUME)</strong><div style="font-size:12px;color:var(--green);">USDT 0.02494 +2.39%</div></div>
-      </div>
-      <i class="fa-solid fa-chevron-right" style="color:var(--muted)"></i>
-    </div>
+    <div class="sec-head"><span>Sports</span><span class="more" onclick="goView('sports');setSportMode('sports')">More Sports &gt;&gt;</span></div>
+    <div class="h-scroll" id="homeSportsScroll"></div>
 
-    <div id="homeFooter"></div>
+    <div class="sec-head"><span>CASINO</span><span class="more" onclick="openGamesWithTitle('CASINO')">More Casino &gt;&gt;</span></div>
+    <div class="h-scroll" id="homeCasino10"></div>
+
+    <div class="sec-head"><span>GAMES</span><span class="more" onclick="openGamesWithTitle('GAMES')">More Games &gt;&gt;</span></div>
+    <div class="h-scroll" id="homeGames10"></div>
+
+    <div id="homeFooterSlot"></div>
   </section>
 
-  <!-- CASINO -->
-  <section class="view" id="view-casino">
-    <div class="pill-tabs">
-      <button class="ptab active" onclick="goView('casino')">Lobby</button>
-      <button class="ptab" onclick="scrollToId('cQuick')">Quick games</button>
-      <button class="ptab" onclick="scrollToId('cPop')">Popular</button>
-      <button class="ptab" onclick="scrollToId('cSlots')">Slots</button>
-    </div>
-
-    <div class="banner-carousel" id="casinoBannerCarousel" onscroll="syncDots('casinoDots',this)">
-      <div class="b-slide"><img src="banner1.jpg" onerror="this.style.display='none'" /><div class="b-slide-overlay"><h3>DELULU & TOP PROVIDERS</h3><p>Play verified hits on ZUME</p></div></div>
-      <div class="b-slide"><img src="banner2.jpg" onerror="this.style.display='none'" /><div class="b-slide-overlay"><h3>CASINO BONUS</h3><p>100% Bonus up to 2,500 ETB</p></div></div>
-      <div class="b-slide"><img src="banner3.jpg" onerror="this.style.display='none'" /><div class="b-slide-overlay"><h3>BIG WINS DAILY</h3><p>Instant Telebirr Payouts</p></div></div>
-      <div class="b-slide"><img src="banner4.jpg" onerror="this.style.display='none'" /><div class="b-slide-overlay"><h3>ONLY ON ZUME</h3><p>Exclusive Crash & Slots</p></div></div>
-    </div>
-    <div class="dots-row" id="casinoDots"><i class="on"></i><i></i><i></i><i></i></div>
-
-    <div class="search-box"><i class="fa-solid fa-magnifying-glass" style="color:var(--muted)"></i><input placeholder="Game and provider search" oninput="filterCasino(this.value)" /></div>
-    <div id="casinoSections"></div>
-    <div id="casinoFooter"></div>
-  </section>
-
-  <!-- FREE MONEY -->
-  <section class="view" id="view-freemoney">
-    <div class="pill-tabs">
-      <button class="ptab active">LUCKY DRIVE</button>
-      <button class="ptab">ZUME Points</button>
-      <button class="ptab">Social media</button>
-    </div>
-    <div class="fm-hero-img">
-      <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1080&q=85" onerror="this.src='banner1.jpg'" />
-      <div class="fm-hero-ov">
-        <div style="font-size:11.5px;color:#fbbf24;font-weight:900;">1M USDT NEW YEAR RUSH</div>
-        <h2>100% DEPOSIT BONUS UP TO 2,500 ETB</h2>
-        <p>Lamborghini Urus SE Draw • 350 Free Spins • Instant Telebirr</p>
-        <button class="btn-blue" onclick="goView('deposit')">Claim Bonus & Deposit</button>
-      </div>
-    </div>
-    <div id="fmFooter"></div>
-  </section>
-
-  <!-- SPORTS -->
-  <section class="view" id="view-sports">
-    <div class="pill-tabs" id="spTopTabs">
-      <button class="ptab active" onclick="setSpTab('Top', this)">Top</button>
-      <button class="ptab" onclick="setSpTab('Live', this)">Live</button>
-      <button class="ptab" onclick="setSpTab('Upcoming', this)">Upcoming</button>
-      <button class="ptab" onclick="setSpTab('Top Bets', this)">Top Bets</button>
-      <button class="ptab" onclick="setSpTab('Esports', this)">Esports</button>
-      <button class="ptab" onclick="setSpTab('Bet History', this)">Bet History</button>
-    </div>
-    <div class="league-badge-row" id="leagueBadges"></div>
-    <div class="sport-cat-row" id="spCatRow"></div>
-    <div class="pill-tabs" id="spTimeRow">
-      <button class="ptab active" onclick="setSpTime('All', this)">All</button>
-      <button class="ptab" onclick="setSpTime('Live', this)">Live</button>
-      <button class="ptab" onclick="setSpTime('1h', this)">1h</button>
-      <button class="ptab" onclick="setSpTime('2h', this)">2h</button>
-    </div>
-    <div id="sportsContent"></div>
-    <div id="sportsFooter"></div>
-  </section>
-
-  <!-- REGISTER -->
+  <!-- REGISTRATION -->
   <section class="view" id="view-register">
-    <div class="form-card">
-      <h2 style="margin-bottom:14px;">Registration</h2>
-      <label class="ctrl-label">Currency</label>
-      <select class="ctrl"><option>ETB — Ethiopian birr</option><option>USD</option></select>
-      <label class="ctrl-label">Phone number</label>
-      <div class="phone-row">
-        <span class="et-prefix">
-          <img class="et-flag-img" src="https://flagcdn.com/w40/et.png" alt="ET" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block'" />
-          <span class="et-flag-fb" style="display:none"></span>
-          +251
-        </span>
-        <input id="rPhone" placeholder="9X XXX XXXX" maxlength="10" />
+    <div class="sub-hdr"><div class="sub-hdr-left"><button type="button" class="back-sq" onclick="goView('home')"><i class="fa-solid fa-arrow-left"></i></button><span>REGISTRATION</span></div></div>
+    <div class="reg-wrap">
+      <div class="reg-banner">
+        <div class="brand-text" style="font-size:18px;"><span class="f1">Funny</span> <span class="f2">Bet</span></div>
+        <h3>WELCOME BONUS FOR THE 1ST DEPOSIT UP TO <span class="amt">3,500 ETB</span></h3>
       </div>
-      <label class="ctrl-label">Email</label>
-      <input id="rEmail" type="email" class="ctrl" placeholder="Email" />
-      <label class="ctrl-label">Password (At least 8 characters)</label>
-      <input id="rPass" type="password" class="ctrl" placeholder="Password" />
-      <button class="btn-blue" onclick="doRegister()">Register</button>
-      <div class="social-reg-grid">
-        <button type="button" class="soc-reg-btn" onclick="doSocialReg('Google')"><i class="fa-brands fa-google"></i></button>
-        <button type="button" class="soc-reg-btn" onclick="doSocialReg('Telegram')"><i class="fa-brands fa-telegram"></i></button>
-        <button type="button" class="soc-reg-btn" onclick="doSocialReg('Steam')"><i class="fa-brands fa-steam"></i></button>
-        <button type="button" class="soc-reg-btn" onclick="doSocialReg('Wallet')"><i class="fa-solid fa-wallet"></i></button>
-        <button type="button" class="soc-reg-btn" onclick="doSocialReg('Shield')"><i class="fa-solid fa-shield-halved"></i></button>
+      <div class="reg-tabs">
+        <div class="reg-tab active"><i class="fa-regular fa-envelope"></i>By e-mail</div>
+        <div class="reg-tab"><i class="fa-solid fa-mobile-screen"></i>By phone</div>
+        <div class="reg-tab"><i class="fa-solid fa-users"></i>Social</div>
+        <div class="reg-tab"><i class="fa-solid fa-bolt"></i>One-click</div>
       </div>
-      <div style="text-align:center;margin-top:14px;font-size:13px;color:var(--muted);">Already have an account? <a style="color:var(--blue);cursor:pointer;font-weight:700;" onclick="goView('login')">Log in</a></div>
+      <div class="step-dots">
+        <span class="s-circle" id="sc1">1</span><span class="s-line"></span>
+        <span class="s-circle" id="sc2">2</span><span class="s-line"></span>
+        <span class="s-circle" id="sc3">3</span>
+      </div>
+      <div style="text-align:center;font-size:12px;color:#4b5563;margin-bottom:12px;" id="regStepLbl">Step 1 of 3</div>
+
+      <div id="regStep1">
+        <input id="rFirst" class="ctrl" placeholder="First name*" />
+        <input id="rLast" class="ctrl" placeholder="Surname*" />
+        <input id="rEmail" type="email" class="ctrl" placeholder="Email*" />
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" class="btn-gray" onclick="goView('home')">BACK</button>
+          <button type="button" class="btn-pink" onclick="regNext1()">NEXT</button>
+        </div>
+      </div>
+      <div id="regStep2" class="hidden">
+        <label class="ctrl-label">Select country</label><input class="ctrl" value="Ethiopia" readonly />
+        <label class="ctrl-label">Select a region</label><input class="ctrl" value="Addis Ababa" readonly />
+        <label class="ctrl-label">Select city</label><input class="ctrl" value="Addis Ababa" readonly />
+        <div style="display:grid;grid-template-columns:92px 1fr;gap:8px;">
+          <input class="ctrl" value="+251" readonly />
+          <input id="rPhone" class="ctrl" placeholder="9XXXXXXXX or 09XXXXXXXX" maxlength="10" inputmode="numeric" />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" class="btn-gray" onclick="setRegStep(1)">BACK</button>
+          <button type="button" class="btn-pink" onclick="regNext2()">NEXT</button>
+        </div>
+      </div>
+      <div id="regStep3" class="hidden">
+        <label class="ctrl-label">Select currency</label>
+        <select id="rCurrency" class="ctrl">
+          <option value="ETB">ETB (Ethiopian birr)</option>
+          <option value="USD">USD (US Dollar)</option>
+          <option value="EUR">EUR (Euro)</option>
+          <option value="KES">KES (Kenyan Shilling)</option>
+        </select>
+        <input id="rPass" type="password" class="ctrl" placeholder="Password* (8+ chars)" />
+        <input id="rPass2" type="password" class="ctrl" placeholder="Re-enter your password*" />
+        <input id="rPromo" class="ctrl" placeholder="Promo code (if you have one)" />
+        <div style="background:#fff;border:1px solid #d1d5db;border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:12.5px;">
+          <strong>Bonus for sports</strong>
+          <div style="color:#4b5563;">First deposit bonus up to 3,500 ETB</div>
+        </div>
+        <button type="button" class="btn-pink" style="margin-bottom:8px;" onclick="openGoalCaptcha()">REGISTER</button>
+        <button type="button" class="btn-gray" onclick="setRegStep(2)">BACK</button>
+      </div>
     </div>
   </section>
 
-  <!-- POST-REGISTER FULL FOOTBALL BONUS PAGE -->
-  <section class="view" id="view-regBonus">
-    <div class="reg-bonus-full">
-      <div class="football-stage">
-        <img src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=900&q=80" onerror="this.src='banner3.jpg'" />
-      </div>
-      <div style="text-align:center;padding:18px 8px;">
-        <div style="font-size:12px;color:#86efac;font-weight:800;letter-spacing:1px;">FOOTBALL WELCOME OFFER</div>
-        <h1 style="font-size:28px;font-weight:900;margin:8px 0;">100% BONUS UP TO 2,500 ETB</h1>
-        <p style="font-size:13px;color:#cbd5e1;margin-bottom:18px;">Match-day boost unlocked. Deposit via Telebirr to activate.</p>
-        <button class="btn-lime" onclick="goView('deposit')">Deposit Now</button>
+  <!-- 10s COUNTDOWN -->
+  <section class="view" id="view-regDone">
+    <div style="padding:20px 12px;">
+      <div style="background:#fff;border-radius:14px;padding:22px;box-shadow:0 2px 10px rgba(0,0,0,0.08);">
+        <h2 style="font-size:17px;margin-bottom:10px;">YOUR ACCOUNT DETAILS</h2>
+        <p style="font-size:13px;color:#374151;line-height:1.5;margin-bottom:14px;">A message with a link to the activation page has been sent to your e-mail. Please confirm registration within 72 hours.</p>
+        <div style="color:var(--pink);font-weight:900;font-size:16px;margin-bottom:6px;" id="cdTimerTxt">00:10</div>
+        <div style="height:5px;background:#e5e7eb;border-radius:4px;overflow:hidden;margin-bottom:18px;">
+          <div id="cdBar" style="height:100%;width:100%;background:var(--pink);transition:width 1s linear;"></div>
+        </div>
+        <button type="button" class="btn-pink" onclick="finishCountdownToHome()">My Account</button>
       </div>
     </div>
   </section>
 
   <!-- LOGIN -->
   <section class="view" id="view-login">
-    <div class="form-card">
-      <h2 style="margin-bottom:14px;">Log in to ZUME</h2>
-      <label class="ctrl-label">Phone or Email</label>
-      <input id="lPhone" class="ctrl" placeholder="+251 9XXXXXXXX or email" />
-      <label class="ctrl-label">Password</label>
+    <div class="sub-hdr"><div class="sub-hdr-left"><button type="button" class="back-sq" onclick="goView('home')"><i class="fa-solid fa-arrow-left"></i></button><span>LOG IN</span></div></div>
+    <div class="reg-wrap">
+      <input id="lPhone" class="ctrl" placeholder="Phone number or Email" />
       <input id="lPass" type="password" class="ctrl" placeholder="Password" />
-      <button class="btn-blue" onclick="doLogin()">Log in</button>
+      <button type="button" class="btn-pink" onclick="doLogin()">LOG IN</button>
     </div>
+  </section>
+
+  <!-- SPORTS -->
+  <section class="view" id="view-sports">
+    <div class="sub-hdr"><div class="sub-hdr-left"><button type="button" class="back-sq" onclick="goView('home')"><i class="fa-solid fa-arrow-left"></i></button><span id="sportsHdrTitle">Sports</span></div></div>
+    <div class="sport-pills" id="sportCatPills"></div>
+    <div class="sport-hero-banner" id="sportHeroBanner"></div>
+    <div id="sportsMatchesList" style="padding-top:10px;"></div>
+    <div id="sportsFooterSlot"></div>
+  </section>
+
+  <!-- NATIONAL TEAM -->
+  <section class="view" id="view-national">
+    <div class="sub-hdr"><div class="sub-hdr-left"><button type="button" class="back-sq" onclick="goView('home')"><i class="fa-solid fa-arrow-left"></i></button><span>🇪🇹 Bet on Your National Team</span></div></div>
+    <div style="padding:18px 12px;">
+      <div style="background:#fff;border-radius:12px;padding:34px 18px;text-align:center;">
+        <div style="font-size:34px;margin-bottom:8px;">🇪🇹</div>
+        <h3 style="font-size:16px;margin-bottom:6px;">No championships</h3>
+        <p style="font-size:13px;color:#6b7280;">Information will be displayed here soon</p>
+      </div>
+    </div>
+    <div id="nationalFooterSlot"></div>
+  </section>
+
+  <!-- LIVE CASINO -->
+  <section class="view" id="view-liveCasino">
+    <div class="sub-hdr"><div class="sub-hdr-left"><button type="button" class="back-sq" onclick="goView('home')"><i class="fa-solid fa-arrow-left"></i></button><span>LIVE CASINO</span></div></div>
+    <div class="reg-wrap"><div style="background:#fff;border-radius:12px;padding:36px;text-align:center;font-weight:800;color:#6b7280;">Not found</div></div>
+    <div id="liveCasinoFooterSlot"></div>
+  </section>
+
+  <!-- GAMES / CASINO (BANNERS 9 - 12 LARGE) -->
+  <section class="view" id="view-games">
+    <div class="sub-hdr"><div class="sub-hdr-left"><button type="button" class="back-sq" onclick="goView('home')"><i class="fa-solid fa-arrow-left"></i></button><span id="gamesHdrTitle">GAMES</span></div></div>
+    <div style="background:#1c1c1c;">
+      <div class="games-banner-full" id="gamesBannerFull" onscroll="syncGameBannerDots(this)">
+        <div class="g-b-slide" onclick="launchGame('aviator','Aviator')">
+          <img src="banner9.jpg" alt="Banner 9" />
+          <div class="g-b-overlay"><span>BIG BANG BOUNTY</span><button type="button" class="g-b-btn">I want to take part</button></div>
+        </div>
+        <div class="g-b-slide" onclick="launchGame('chickenroad','Chicken Road')">
+          <img src="banner10.jpg" alt="Banner 10" />
+          <div class="g-b-overlay"><span>CHICKEN ROAD</span><button type="button" class="g-b-btn">Play now</button></div>
+        </div>
+        <div class="g-b-slide" onclick="launchGame('keno','Keno')">
+          <img src="banner11.jpg" alt="Banner 11" />
+          <div class="g-b-overlay"><span>KENO JACKPOT</span><button type="button" class="g-b-btn">Play now</button></div>
+        </div>
+        <div class="g-b-slide" onclick="launchGame('roulette 1','Roulette')">
+          <img src="banner12.jpg" alt="Banner 12" />
+          <div class="g-b-overlay"><span>ROULETTE VIP</span><button type="button" class="g-b-btn">Play now</button></div>
+        </div>
+      </div>
+      <div class="g-b-dots" id="gBDots"><i class="on"></i><i></i><i></i><i></i></div>
+      <div class="games-2" id="allGamesGrid"></div>
+    </div>
+    <div id="gamesFooterSlot"></div>
   </section>
 
   <!-- DEPOSIT -->
   <section class="view" id="view-deposit">
-    <div class="form-card">
-      <h2 style="margin-bottom:6px;">Deposit</h2>
-      <p style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">Select Telebirr</p>
-      <div class="tele-only-btn" onclick="openTeleAmountStep()">
-        <img src="telebirr.jpg" alt="Telebirr" onerror="this.outerHTML='<strong style=&quot;color:#00a8e8;font-size:22px;&quot;>telebirr</strong>'" />
-      </div>
-      <div id="teleAmountPanel" class="hidden">
-        <label class="ctrl-label">Select Amount (ETB)</label>
-        <div class="amt-grid">
-          <button type="button" class="amt-chip active" onclick="pickDepAmt(1500,this)">1,500</button>
-          <button type="button" class="amt-chip" onclick="pickDepAmt(2500,this)">2,500</button>
-          <button type="button" class="amt-chip" onclick="pickDepAmt(4000,this)">4,000</button>
-          <button type="button" class="amt-chip" onclick="pickDepAmt(10000,this)">10,000</button>
-          <button type="button" class="amt-chip" onclick="pickDepAmt(15000,this)">15,000</button>
-        </div>
-        <label class="ctrl-label">Or enter custom Amount (ETB)</label>
-        <input id="depPickInput" type="number" class="ctrl" value="1500" min="100" max="50000" />
-        <button type="button" class="btn-blue" onclick="goTeleP2P()">Deposit</button>
+    <div class="sub-hdr"><div class="sub-hdr-left"><button type="button" class="back-sq" onclick="goView('home')"><i class="fa-solid fa-arrow-left"></i></button><span>DEPOSIT</span></div></div>
+    <div style="padding:14px 12px;">
+      <div class="tele-logo-only" onclick="openTelebirrModal()">
+        <img src="telebirr.jpg" alt="Telebirr" onerror="this.outerHTML='<b style=&quot;font-size:26px;color:#00a8e8;&quot;>telebirr</b>'" />
       </div>
     </div>
   </section>
 
-  <!-- DEPOSIT P2P PAGE -->
-  <section class="view" id="view-depositP2P">
-    <div class="p2p-wrap">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-        <button onclick="goView('deposit')" style="background:none;border:none;font-size:18px;font-weight:800;cursor:pointer;">‹ Back</button>
-        <strong>Telebirr P2P</strong>
-        <span style="font-size:12px;color:#6b7280;">19:46</span>
-      </div>
-      <div class="p2p-box">
-        <div style="font-size:12px;color:#6b7280;">Agent Name</div>
-        <div style="font-size:18px;font-weight:900;color:#0075ff;margin-bottom:10px;">AZEMERAW</div>
-        <div style="font-size:12px;color:#6b7280;">1. Copy Mobile number</div>
-        <div class="p2p-num">
-          <span>0979377185</span>
-          <i class="fa-regular fa-copy" style="color:#0075ff;cursor:pointer;" onclick="copyTxt('0979377185')"></i>
-        </div>
-        <label style="display:block;font-size:12px;font-weight:700;color:#374151;margin-top:8px;">Payment Amount (ETB)</label>
-        <input id="depAmt" type="number" value="1500" style="width:100%;padding:12px;border:1px solid #d1d5db;border-radius:10px;font-size:16px;font-weight:800;margin:6px 0 10px;" />
-        <label style="display:block;font-size:12px;font-weight:700;color:#374151;">Transaction number (e.g. FT26361A1B2C)</label>
-        <input id="depTx" placeholder="Enter Telebirr Transaction ID" style="width:100%;padding:12px;border:1px solid #d1d5db;border-radius:10px;font-size:15px;margin:6px 0 10px;" />
-        <div id="txStatus" class="tx-status"></div>
-        <button class="btn-lime" onclick="confirmDeposit()">Confirm</button>
-      </div>
-      <div style="font-size:12px;color:#4b5563;line-height:1.5;">
-        2. Send Money to <strong>0979377185</strong> (AZEMERAW) via Telebirr.<br/>
-        3. Enter a valid single-use transaction ID (8-20 alphanumeric characters).
-      </div>
+  <!-- OTHER VIEWS -->
+  <section class="view" id="view-withdraw">
+    <div class="sub-hdr"><div class="sub-hdr-left"><button type="button" class="back-sq" onclick="goView('home')"><i class="fa-solid fa-arrow-left"></i></button><span>WITHDRAW</span></div></div>
+    <div class="reg-wrap">
+      <input id="wdAmt" type="number" class="ctrl" placeholder="Amount (Min 500 ETB)" />
+      <input id="wdPhone" class="ctrl" placeholder="Telebirr Phone (09XXXXXXXX)" />
+      <button type="button" class="btn-pink" onclick="doWithdraw()">REQUEST WITHDRAW</button>
     </div>
+  </section>
+  <section class="view" id="view-promo">
+    <div class="sub-hdr"><div class="sub-hdr-left"><button type="button" class="back-sq" onclick="goView('home')"><i class="fa-solid fa-arrow-left"></i></button><span>PROMO</span></div></div>
+    <div class="reg-wrap"><div style="background:#fff;border-radius:12px;padding:22px;text-align:center;"><div style="font-size:22px;font-weight:900;color:var(--pink);">100% UP TO 3,500 ETB</div></div></div>
+  </section>
+  <section class="view" id="view-betHistory">
+    <div class="sub-hdr"><div class="sub-hdr-left"><button type="button" class="back-sq" onclick="goView('home')"><i class="fa-solid fa-arrow-left"></i></button><span>Bet history</span></div></div>
+    <div class="reg-wrap"><div style="background:#fff;border-radius:12px;padding:34px;text-align:center;color:#6b7280;font-weight:700;">No bet found</div></div>
+  </section>
+  <section class="view" id="view-security">
+    <div class="sub-hdr"><div class="sub-hdr-left"><button type="button" class="back-sq" onclick="goView('home')"><i class="fa-solid fa-arrow-left"></i></button><span>Security</span></div></div>
+    <div class="reg-wrap"><input id="newPass" type="password" class="ctrl" placeholder="New password (8+ chars)" /><button type="button" class="btn-pink" onclick="changePass()">CHANGE PASSWORD</button></div>
+  </section>
+  <section class="view" id="view-info">
+    <div class="sub-hdr"><div class="sub-hdr-left"><button type="button" class="back-sq" onclick="goView('home')"><i class="fa-solid fa-arrow-left"></i></button><span>Information</span></div></div>
+    <div class="reg-wrap"><div style="background:#fff;border-radius:12px;padding:18px;line-height:1.8;"><div><strong>Brand:</strong> Funny Bet</div><div><strong>Agent Name:</strong> ዘላለም</div><div><strong>Telebirr:</strong> 0951053775</div></div></div>
   </section>
 
   <!-- BOTTOM NAV -->
   <nav class="bot-nav">
-    <button class="bnav" onclick="openDrawer('menuDrawer')"><i class="fa-solid fa-bars"></i><span>Menu</span></button>
-    <button class="bnav active" onclick="goView('home')"><i class="fa-solid fa-house"></i><span>Home</span></button>
-    <button class="bnav" onclick="goView('casino')"><i class="fa-solid fa-spade"></i><span>Casino</span></button>
-    <button class="bnav" onclick="goView('freemoney')"><i class="fa-solid fa-circle-dollar-to-slot"></i><span>Free money</span></button>
-    <button class="bnav" onclick="goView('sports')"><span class="nav-ball-dot"><i class="fa-regular fa-futbol"></i></span><span>Sports</span></button>
+    <button type="button" class="bnav-item active" onclick="toggleSportsPop()"><i class="fa-solid fa-trophy"></i><span>Sports</span></button>
+    <button type="button" class="bnav-item" onclick="toggleCasinoPop()"><i class="fa-solid fa-compact-disc"></i><span>Casino</span></button>
+    <button type="button" class="bnav-item" onclick="goView('home')"><span class="slip-circle"><i class="fa-solid fa-ticket"></i></span><span>Bet slip</span></button>
+    <button type="button" class="bnav-item" onclick="goView('deposit')"><i class="fa-solid fa-dollar-sign"></i><span>Deposit</span></button>
+    <button type="button" class="bnav-item" onclick="openDrawer('menuDrawer')"><i class="fa-solid fa-bars"></i><span>Menu</span></button>
   </nav>
 </div>
 
-<!-- REAL GIFT PHOTO FLOATING BUTTON -->
-<button class="float-bonus" onclick="openDrawer('bonusModal')" title="Bonus Gift">
-  <img src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=400&q=85" onerror="this.src='gift.jpg'" alt="Gift" />
-</button>
+<!-- SPORTS POPUP -->
+<div class="sports-popup hidden" id="sportsPopup">
+  <button type="button" class="sp-pop-btn" onclick="hideSportsPop();goView('national')"><span style="font-size:18px;">🇪🇹</span>Bet on Your National Team</button>
+  <button type="button" class="sp-pop-btn" onclick="hideSportsPop();goView('sports');setSportMode('live')"><i class="fa-solid fa-tower-broadcast" style="color:var(--pink)"></i>Live</button>
+  <button type="button" class="sp-pop-btn" onclick="hideSportsPop();goView('sports');setSportMode('sports')"><i class="fa-solid fa-futbol"></i>Sports</button>
+  <button type="button" class="sp-pop-x" onclick="hideSportsPop()">✕</button>
+</div>
 
-<!-- MENU DRAWER -->
-<div class="overlay" id="menuDrawer">
-  <div class="drawer">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-      <div style="display:flex;align-items:center;gap:10px;">
-        <div class="prof-btn"><i class="fa-solid fa-user"></i></div>
-        <div><strong id="mUser">ZUME Player</strong><div style="font-size:11.5px;color:var(--muted);">ID 371335767</div></div>
-      </div>
-      <button onclick="closeDrawer('menuDrawer')" style="background:none;border:none;color:#fff;font-size:22px;cursor:pointer;">✕</button>
+<!-- CASINO POPUP -->
+<div class="sports-popup hidden" id="casinoPopup">
+  <button type="button" class="sp-pop-btn" onclick="hideCasinoPop();openGamesWithTitle('GAMES')"><i class="fa-solid fa-dice"></i>Games</button>
+  <button type="button" class="sp-pop-btn" onclick="hideCasinoPop();goView('liveCasino')"><i class="fa-solid fa-spade"></i>Live Casino</button>
+  <button type="button" class="sp-pop-btn" onclick="hideCasinoPop();openGamesWithTitle('CASINO')"><i class="fa-solid fa-cherry" style="color:var(--pink)"></i>Casino</button>
+  <button type="button" class="sp-pop-x" onclick="hideCasinoPop()">✕</button>
+</div>
+
+<!-- GOAL SLIDER CAPTCHA MODAL -->
+<div class="overlay" id="captchaModal">
+  <div class="captcha-box">
+    <button type="button" class="cap-close" onclick="closeDrawer('captchaModal')">✕</button>
+    <h3>Confirm you're not a robot</h3>
+    <p>Drag the slider left or right to score a goal</p>
+    <div class="goal-stage-svg">
+      <svg viewBox="0 0 360 180" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="180" cy="78" r="56" fill="#ff3b6b" opacity="0.55" />
+        <rect x="46" y="24" width="268" height="122" fill="rgba(0,0,0,0.22)" stroke="#ffffff" stroke-width="5" />
+        <g stroke="#ffffff" stroke-opacity="0.35" stroke-width="1.2">
+          <line x1="86" y1="24" x2="86" y2="146" /><line x1="126" y1="24" x2="126" y2="146" />
+          <line x1="166" y1="24" x2="166" y2="146" /><line x1="206" y1="24" x2="206" y2="146" />
+          <line x1="246" y1="24" x2="246" y2="146" /><line x1="286" y1="24" x2="286" y2="146" />
+          <line x1="46" y1="54" x2="314" y2="54" /><line x1="46" y1="84" x2="314" y2="84" />
+          <line x1="46" y1="114" x2="314" y2="114" />
+        </g>
+        <circle cx="180" cy="108" r="26" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-dasharray="6 4" />
+        <circle cx="180" cy="108" r="15" fill="none" stroke="#ffffff" stroke-width="2.5" />
+        <g transform="translate(86, 48)">
+          <circle cx="24" cy="16" r="10" fill="#f3c6a5" />
+          <path d="M10 30 L38 30 L34 72 L14 72 Z" fill="#ffffff" />
+          <path d="M10 32 L-12 10 L-6 5 L14 26" fill="#ffffff" />
+          <path d="M38 32 L60 10 L54 5 L34 26" fill="#ffffff" />
+          <rect x="14" y="72" width="8" height="24" fill="#111827" />
+          <rect x="26" y="72" width="8" height="24" fill="#111827" />
+        </g>
+        <g id="svgBall" transform="translate(278, 142)">
+          <circle cx="0" cy="0" r="18" fill="#ffffff" stroke="#111827" stroke-width="2.2" />
+          <polygon points="0,-8 7,-2 4,7 -4,7 -7,-2" fill="#111827" />
+          <line x1="0" y1="-8" x2="0" y2="-18" stroke="#111827" stroke-width="2" />
+          <line x1="7" y1="-2" x2="17" y2="-5" stroke="#111827" stroke-width="2" />
+          <line x1="4" y1="7" x2="12" y2="14" stroke="#111827" stroke-width="2" />
+          <line x1="-4" y1="7" x2="-12" y2="14" stroke="#111827" stroke-width="2" />
+          <line x1="-7" y1="-2" x2="-17" y2="-5" stroke="#111827" stroke-width="2" />
+        </g>
+      </svg>
     </div>
-    <div class="m-row" style="background:linear-gradient(120deg,#1d4e3e,#153243);" onclick="closeDrawer('menuDrawer');goView('freemoney')"><span class="ml"><i class="fa-solid fa-sack-dollar" style="color:var(--green)"></i>Free money</span><i class="fa-solid fa-chevron-right"></i></div>
-    <div class="m-row" onclick="closeDrawer('menuDrawer');goView('freemoney')"><span class="ml"><i class="fa-solid fa-coins" style="color:#fbbf24"></i>ZUME Token (0.0249 +2.39%)</span></div>
-    <div class="m-row" onclick="closeDrawer('menuDrawer');goView('casino')"><span class="ml"><i class="fa-solid fa-spade"></i>Casino</span><i class="fa-solid fa-chevron-down"></i></div>
-    <div class="m-row" onclick="closeDrawer('menuDrawer');goView('sports')"><span class="ml"><i class="fa-regular fa-futbol"></i>Sports</span><i class="fa-solid fa-chevron-down"></i></div>
-    <div class="m-row" onclick="closeDrawer('menuDrawer');goView('sports')"><span class="ml"><i class="fa-solid fa-chart-line"></i>Markets</span></div>
-    <div class="m-row" onclick="closeDrawer('menuDrawer');goView('sports')"><span class="ml"><i class="fa-solid fa-wave-square"></i>Betwave</span></div>
-    <div class="m-row" onclick="closeDrawer('menuDrawer');openDrawer('bonusModal')"><span class="ml"><i class="fa-solid fa-gift"></i>Bonuses</span></div>
-    <div class="m-row" onclick="closeDrawer('menuDrawer');goView('freemoney')"><span class="ml"><i class="fa-solid fa-trophy"></i>VIP loyalty program</span></div>
-    <div class="m-row" onclick="closeDrawer('menuDrawer');goView('freemoney')"><span class="ml"><i class="fa-solid fa-crown"></i>VIP club</span></div>
-    <div class="m-row" onclick="showToast('ZUME for iOS — 200 Points bonus')"><span class="ml"><i class="fa-brands fa-apple"></i>ZUME for iOS</span><i class="fa-solid fa-chevron-right"></i></div>
-    <div style="display:flex;gap:8px;margin:12px 0;">
-      <div class="ft-soc" onclick="window.open('https://t.me/SupportAccount','_blank')"><i class="fa-brands fa-whatsapp"></i></div>
-      <div class="ft-soc" onclick="window.open('https://t.me/SupportAccount','_blank')"><i class="fa-brands fa-telegram"></i></div>
-      <div class="ft-soc"><i class="fa-brands fa-instagram"></i></div>
-      <select class="ctrl" style="margin:0;flex:1;padding:8px;" onchange="showToast('Language: ' + this.value)">
-        <option>EN</option><option>AM (አማርኛ)</option><option>AR (العربية)</option><option>FR</option>
-      </select>
-    </div>
-    <div class="m-row" onclick="window.open('https://t.me/SupportAccount','_blank')"><span class="ml"><i class="fa-solid fa-headset" style="color:var(--blue)"></i>Support 24/7</span><span style="background:var(--bg-deep);padding:3px 8px;border-radius:6px;font-size:11px;">Telegram</span></div>
+    <div class="goal-status" id="goalStatus">Goal zone: center (44% - 58%)</div>
+    <div class="slider-track" id="sliderTrack"><div class="slider-thumb" id="sliderThumb">← →</div></div>
   </div>
 </div>
 
-<!-- BONUS MODAL -->
-<div class="overlay" id="bonusModal" onclick="if(event.target===this)closeDrawer('bonusModal')">
-  <div class="modal-card">
-    <img class="modal-photo" src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=1080&q=85" onerror="this.src='banner3.jpg'" />
-    <h2 style="font-size:21px;font-weight:900;margin-bottom:6px;">100% BONUS UP TO 2,500 ETB</h2>
-    <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Claim your welcome sports bonus and deposit via Telebirr.</p>
-    <button class="btn-blue" onclick="closeDrawer('bonusModal');goView('deposit')">Claim Bonus</button>
+<!-- TELEBIRR MODAL -->
+<div class="overlay" id="teleModal" onclick="if(event.target===this)closeDrawer('teleModal')">
+  <div class="dep-modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <img src="telebirr.jpg" alt="Telebirr" style="height:36px;object-fit:contain;" onerror="this.outerHTML='<b>Telebirr</b>'" />
+      <button type="button" style="background:none;border:none;font-size:20px;cursor:pointer;" onclick="closeDrawer('teleModal')">✕</button>
+    </div>
+    <div class="tele-note">Before creating a request, transfer funds within 10 minutes using the payment details provided below.</div>
+    <div style="font-size:13px;font-weight:700;margin-bottom:4px;">የተቀባዩ ስም: <span style="color:var(--pink);">ዘላለም</span></div>
+    <div style="font-size:13px;font-weight:700;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
+      <span>የተቀባዩ የTelebirr ቁጥር: <strong>0951053775</strong></span>
+      <i class="fa-regular fa-copy" style="color:var(--green);cursor:pointer;" onclick="copyText('0951053775')"></i>
+    </div>
+    <label class="ctrl-label">Amount (Min 500.00 ETB / Max 7,500.00 ETB):</label>
+    <input id="depAmt" type="number" class="ctrl" min="500" max="7500" placeholder="500.00" />
+    <label class="ctrl-label">የእርስዎ የTelebirr ብር ሂሳብ ቁጥር:</label>
+    <input id="depPhone" class="ctrl" placeholder="09XXXXXXXX" />
+    <label class="ctrl-label">የተከፈለበትን ደረሰኝ ያስገቡ (Transaction ID):</label>
+    <input id="depTx" class="ctrl" placeholder="CE535PPHGP" />
+    <button type="button" class="btn-pink" onclick="confirmTelebirrDeposit()">CONFIRM</button>
+  </div>
+</div>
+
+<!-- PROFILE DRAWER -->
+<div class="overlay" id="profileDrawer">
+  <div class="drawer-sheet">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:#fff;border-bottom:1px solid #e5e7eb;">
+      <div><strong id="pName">User</strong><div style="font-size:13px;font-weight:800;color:var(--pink);" id="pBal">0 ETB</div></div>
+      <button type="button" style="background:none;border:none;font-size:20px;cursor:pointer;" onclick="closeDrawer('profileDrawer')">✕</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px;background:#fff;">
+      <button type="button" class="btn-gray" onclick="closeDrawer('profileDrawer');goView('betHistory')">My bets</button>
+      <button type="button" class="btn-pink" onclick="closeDrawer('profileDrawer');goView('deposit')">Deposit</button>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border-bottom:1px solid #e5e7eb;margin-bottom:8px;">
+      <button type="button" class="lst-btn active" onclick="setProfTab('profile')">Profile</button>
+      <button type="button" class="lst-btn" onclick="setProfTab('promo')">Promo</button>
+      <button type="button" class="lst-btn" onclick="setProfTab('settings')">Settings</button>
+    </div>
+    <div id="profTabBody"></div>
+  </div>
+</div>
+
+<!-- FULL MENU DRAWER -->
+<div class="overlay" id="menuDrawer">
+  <div class="drawer-sheet">
+    <div class="menu-hdr-bar">
+      <div style="display:flex;gap:12px;font-size:13px;font-weight:800;"><span>16:21</span><span>EN</span></div>
+      <div style="display:flex;gap:12px;align-items:center;"><i class="fa-solid fa-gear"></i><button type="button" style="background:none;border:none;font-size:20px;cursor:pointer;" onclick="closeDrawer('menuDrawer')">✕</button></div>
+    </div>
+    <div class="menu-search-wrap">
+      <div class="menu-search-box"><i class="fa-solid fa-magnifying-glass" style="color:#6b7280;"></i><input id="menuSearchInput" placeholder="Search menu" oninput="filterMenu(this.value)" /></div>
+    </div>
+    <div id="menuListBody">
+      <div class="menu-row" onclick="closeDrawer('menuDrawer');goView('home')"><span class="ml"><i class="fa-solid fa-house"></i>Main page</span></div>
+      <div class="menu-row" onclick="closeDrawer('menuDrawer');goView('sports');setSportMode('sports')"><span class="ml"><i class="fa-solid fa-bars"></i>Sports</span></div>
+      <div class="menu-row" onclick="closeDrawer('menuDrawer');goView('sports');setSportMode('live')"><span class="ml"><i class="fa-solid fa-tower-broadcast" style="color:var(--green)"></i>Live</span></div>
+      <div class="menu-row" onclick="closeDrawer('menuDrawer');goView('sports');setSportCat('Football')"><span class="ml"><i class="fa-solid fa-gamepad"></i>Esports</span></div>
+      <div class="menu-row" onclick="closeDrawer('menuDrawer');goView('home')"><span class="ml"><i class="fa-solid fa-star"></i>Favorites</span></div>
+      <div class="menu-row" onclick="closeDrawer('menuDrawer');goView('betHistory')"><span class="ml"><i class="fa-solid fa-clock"></i>Results</span></div>
+      <div class="menu-row" onclick="closeDrawer('menuDrawer');goView('national')"><span class="ml"><i class="fa-solid fa-chart-column"></i>Bet on Big Tournaments</span></div>
+      <div class="menu-sec">CASINO</div>
+      <div class="menu-row" onclick="closeDrawer('menuDrawer');launchGame('aviator','Aviator')"><span class="ml"><i class="fa-solid fa-plane"></i>Aviator</span></div>
+      <div class="menu-row" onclick="closeDrawer('menuDrawer');openGamesWithTitle('CASINO')"><span class="ml"><i class="fa-solid fa-compact-disc"></i>Casino</span><i class="fa-solid fa-chevron-down" style="font-size:12px;"></i></div>
+      <div class="menu-sec">GAMES</div>
+      <div class="menu-row" onclick="closeDrawer('menuDrawer');openGamesWithTitle('GAMES')"><span class="ml"><i class="fa-solid fa-dice"></i>Games</span></div>
+      <div class="menu-sec">PROMO</div>
+      <div class="menu-row" onclick="closeDrawer('menuDrawer');goView('promo')"><span class="ml"><i class="fa-solid fa-gift"></i>Promotions and offers</span><i class="fa-solid fa-chevron-down" style="font-size:12px;"></i></div>
+      <div class="menu-sec">MY ACCOUNT</div>
+      <div class="menu-row" onclick="closeDrawer('menuDrawer');goView('betHistory')"><span class="ml"><i class="fa-solid fa-clock-rotate-left"></i>Bet history</span></div>
+      <div class="menu-row" onclick="closeDrawer('menuDrawer');window.open('https://t.me/SupportAccount','_blank')"><span class="ml"><i class="fa-solid fa-envelope"></i>Messages</span></div>
+      <div class="menu-row" onclick="closeDrawer('menuDrawer');goView('deposit')"><span class="ml"><i class="fa-solid fa-circle-arrow-down"></i>Make a deposit</span></div>
+      <div class="menu-row" onclick="closeDrawer('menuDrawer');goView('withdraw')"><span class="ml"><i class="fa-solid fa-circle-arrow-up"></i>Withdraw funds</span></div>
+      <div class="menu-row" onclick="closeDrawer('menuDrawer');goView('betHistory')"><span class="ml"><i class="fa-solid fa-arrow-right-arrow-left"></i>Transaction history</span></div>
+      <div class="menu-row" onclick="closeDrawer('menuDrawer');openDrawer('profileDrawer')"><span class="ml"><i class="fa-solid fa-user"></i>Personal profile</span></div>
+      <div class="menu-row" onclick="closeDrawer('menuDrawer');goView('security')"><span class="ml"><i class="fa-solid fa-lock"></i>Security</span></div>
+      <div class="menu-row" onclick="closeDrawer('menuDrawer');goView('deposit')"><span class="ml"><i class="fa-solid fa-dollar-sign"></i>Your accounts</span></div>
+      <div class="menu-row" onclick="closeDrawer('menuDrawer');goView('info')"><span class="ml"><i class="fa-solid fa-ellipsis"></i>Other</span><i class="fa-solid fa-chevron-down" style="font-size:12px;"></i></div>
+      <div class="menu-sec">EXTRA</div>
+      <div class="menu-row" onclick="closeDrawer('menuDrawer');goView('info')"><span class="ml"><i class="fa-solid fa-circle-info"></i>Information</span><i class="fa-solid fa-chevron-down" style="font-size:12px;"></i></div>
+      <div class="menu-row" onclick="closeDrawer('menuDrawer');window.open('https://t.me/SupportAccount','_blank')"><span class="ml"><i class="fa-solid fa-headset"></i>Customer Support</span></div>
+      <div class="menu-row" onclick="logoutUser()"><span class="ml"><i class="fa-solid fa-right-from-bracket"></i>Log out</span></div>
+    </div>
   </div>
 </div>
 
 <!-- GAME STAGE -->
 <div class="game-stage" id="gameStage">
-  <div class="game-stage-bar">
-    <div><strong id="stageTitle">Game</strong> • <span id="stageBal" style="color:var(--lime);font-weight:800;">Br 0.00</span></div>
-    <div class="stage-actions">
-      <button class="stage-btn" style="background:#334155" onclick="roundBet(50)">Bet 50</button>
-      <button class="stage-btn" style="background:#16a34a" onclick="roundWin(100)">Win +100</button>
-      <button class="stage-btn" style="background:#dc2626" onclick="roundLoss(50)">Loss -50</button>
-      <button class="stage-btn" style="background:var(--blue)" onclick="closeGame()">EXIT</button>
-    </div>
-  </div>
+  <div class="game-stage-bar"><strong id="stageTitle">Game</strong><button type="button" class="btn-reg-top" onclick="closeGameStage()">EXIT</button></div>
   <iframe id="gameFrame" src="about:blank" allowfullscreen></iframe>
 </div>
 
 <div id="toast" class="toast hidden"></div>
 
 <script>
-  const KEY = "zume_app_v10";
-  let state = { loggedIn:false, phone:"", email:"", balance:0, usedTx:[], bets:[] };
+  const KEY = "funnybet_v10";
+  let state = { loggedIn:false, name:"Player", email:"", phone:"", id:"1922536923", pass:"", balance:0, usedTx:[] };
   try { const r = localStorage.getItem(KEY); if (r) state = Object.assign(state, JSON.parse(r)); } catch(_){}
 
-  const BASE_41 = [
-    {t:"Aviator",f:"aviator",i:"game1.jpg"},{t:"Keno",f:"keno",i:"game2.jpg"},{t:"Bingo",f:"bingo",i:"game3.jpg"},
-    {t:"Roulette",f:"roulette 1",i:"game4.jpg"},{t:"Megablock",f:"megablock",i:"game5.jpg"},{t:"Aviamaster",f:"aviamaster",i:"game6.jpg"},
-    {t:"Aviator Crash",f:"aviatorcrach",i:"game7.jpg"},{t:"Hamster",f:"hamster",i:"game8.jpg"},{t:"Mines JS",f:"mines js",i:"game9.jpg"},
-    {t:"Pengu",f:"pengu",i:"game10.jpg"},{t:"Twist",f:"twist",i:"game11.jpg"},{t:"Wheel",f:"wheel",i:"game12.jpg"},
-    {t:"Cards",f:"cards",i:"game13.jpg"},{t:"Fish Road",f:"fishroad",i:"game14.jpg"},{t:"Mines",f:"mines",i:"game15.jpg"},
-    {t:"Penalty",f:"penalty",i:"game16.jpg"},{t:"Chicken Road",f:"chickenroad",i:"game17.jpg"},{t:"Bingo 1",f:"bingo 1",i:"game18.jpg"},
-    {t:"Cards 2",f:"cards2",i:"game19.jpg"},{t:"Car Game",f:"cargame",i:"game20.jpg"},{t:"Chicken 2",f:"chicken2",i:"game21.jpg"},
-    {t:"Chicken 3",f:"chicken3",i:"game22.jpg"},{t:"Chicken 4",f:"chicken4",i:"game23.jpg"},{t:"Chicken 5",f:"chicken5",i:"game24.jpg"},
-    {t:"Chicken 6",f:"chicken6",i:"game25.jpg"},{t:"Chicken 7",f:"chicken7",i:"game26.jpg"},{t:"Chicken 8",f:"chicken8",i:"game27.jpg"},
-    {t:"Double",f:"double",i:"game28.jpg"},{t:"Helo",f:"helo",i:"game29.jpg"},{t:"Hit Slot",f:"hitslot",i:"game30.jpg"},
-    {t:"Jumper",f:"jumper",i:"game31.jpg"},{t:"Mine Slot",f:"mineslot",i:"game32.jpg"},{t:"Multi Hot",f:"multihot",i:"game33.jpg"},
-    {t:"Multiplier",f:"multiplier",i:"game34.jpg"},{t:"Plinko",f:"plinko",i:"game35.jpg"},{t:"Roulette 2",f:"roulette2",i:"game36.jpg"},
-    {t:"Roulette 3",f:"roulette3",i:"game37.jpg"},{t:"Stars",f:"stars",i:"game38.jpg"},{t:"Tower",f:"tower",i:"game39.jpg"},
-    {t:"Trump",f:"trump",i:"game40.jpg"},{t:"Won",f:"won",i:"game41.jpg"}
-  ];
-  const GAMES_81 = BASE_41.concat(BASE_41.slice(0,40));
-
-  const LEAGUES_10 = [
-    ["Spain ACB","https://flagcdn.com/w80/es.png","#ea580c","ACB"],
-    ["France Pro A","https://flagcdn.com/w80/fr.png","#2563eb","LNB"],
-    ["Italy Lega A","https://flagcdn.com/w80/it.png","#1d4ed8","LBA"],
-    ["Turkey BSL","https://flagcdn.com/w80/tr.png","#dc2626","BSL"],
-    ["German BBL","https://flagcdn.com/w80/de.png","#d97706","BBL"],
-    ["Premier League","https://flagcdn.com/w80/gb.png","#7e22ce","EPL"],
-    ["La Liga","https://flagcdn.com/w80/es.png","#e11d48","LAL"],
-    ["Serie A","https://flagcdn.com/w80/it.png","#0284c7","SER"],
-    ["Bundesliga","https://flagcdn.com/w80/de.png","#be123c","BUN"],
-    ["NBA","https://flagcdn.com/w80/us.png","#1e3a8a","NBA"]
+  const BASE_41_GAMES = [
+    { t:"Aviator", f:"aviator", i:"game1.jpg" }, { t:"Keno", f:"keno", i:"game2.jpg" }, { t:"Bingo", f:"bingo", i:"game3.jpg" },
+    { t:"Roulette", f:"roulette 1", i:"game4.jpg" }, { t:"Megablock", f:"megablock", i:"game5.jpg" }, { t:"Aviamaster", f:"aviamaster", i:"game6.jpg" },
+    { t:"Aviator Crash", f:"aviatorcrach", i:"game7.jpg" }, { t:"Hamster", f:"hamster", i:"game8.jpg" }, { t:"Mines JS", f:"mines js", i:"game9.jpg" },
+    { t:"Pengu", f:"pengu", i:"game10.jpg" }, { t:"Twist", f:"twist", i:"game11.jpg" }, { t:"Wheel", f:"wheel", i:"game12.jpg" },
+    { t:"Cards", f:"cards", i:"game13.jpg" }, { t:"Fish Road", f:"fishroad", i:"game14.jpg" }, { t:"Mines", f:"mines", i:"game15.jpg" },
+    { t:"Penalty", f:"penalty", i:"game16.jpg" }, { t:"Chicken Road", f:"chickenroad", i:"game17.jpg" }, { t:"Bingo 1", f:"bingo 1", i:"game18.jpg" },
+    { t:"Cards 2", f:"cards2", i:"game19.jpg" }, { t:"Car Game", f:"cargame", i:"game20.jpg" }, { t:"Chicken 2", f:"chicken2", i:"game21.jpg" },
+    { t:"Chicken 3", f:"chicken3", i:"game22.jpg" }, { t:"Chicken 4", f:"chicken4", i:"game23.jpg" }, { t:"Chicken 5", f:"chicken5", i:"game24.jpg" },
+    { t:"Chicken 6", f:"chicken6", i:"game25.jpg" }, { t:"Chicken 7", f:"chicken7", i:"game26.jpg" }, { t:"Chicken 8", f:"chicken8", i:"game27.jpg" },
+    { t:"Double", f:"double", i:"game28.jpg" }, { t:"Helo", f:"helo", i:"game29.jpg" }, { t:"Hit Slot", f:"hitslot", i:"game30.jpg" },
+    { t:"Jumper", f:"jumper", i:"game31.jpg" }, { t:"Mine Slot", f:"mineslot", i:"game32.jpg" }, { t:"Multi Hot", f:"multihot", i:"game33.jpg" },
+    { t:"Multiplier", f:"multiplier", i:"game34.jpg" }, { t:"Plinko", f:"plinko", i:"game35.jpg" }, { t:"Roulette 2", f:"roulette2", i:"game36.jpg" },
+    { t:"Roulette 3", f:"roulette3", i:"game37.jpg" }, { t:"Stars", f:"stars", i:"game38.jpg" }, { t:"Tower", f:"tower", i:"game39.jpg" },
+    { t:"Trump", f:"trump", i:"game40.jpg" }, { t:"Won", f:"won", i:"game41.jpg" }
   ];
 
-  const SPORT_BALL_PHOTOS = {
-    Football: "https://images.unsplash.com/photo-1575361204480-aadea25e6e68?auto=format&fit=crop&w=240&q=85",
-    Basketball: "https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=240&q=85",
-    Tennis: "https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?auto=format&fit=crop&w=240&q=85",
-    "Ice Hockey": "https://images.unsplash.com/photo-1515703407324-5f753afd8be8?auto=format&fit=crop&w=240&q=85",
-    Esports: "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=240&q=85"
+  function shuffleCopy(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = (i * 17 + 7) % (i + 1);
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  const GAMES_82 = BASE_41_GAMES.concat(shuffleCopy(BASE_41_GAMES));
+
+  const TENNIS_BALL_SVG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='19' fill='%23ccff00' stroke='%2399bb00' stroke-width='2'/%3E%3Cpath d='M5 10 A16 16 0 0 1 5 30' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3Cpath d='M35 10 A16 16 0 0 0 35 30' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3C/svg%3E";
+
+  const SPORT_HERO = {
+    Football: { img:"https://images.unsplash.com/photo-1508098682722-e99c43a406b2?w=800&q=70", title:"Football Championship", sub:"Top leagues & live matches" },
+    Tennis: { img:"https://images.unsplash.com/photo-1554068865-24cecd4e34b8?w=800&q=70", title:"ATP & WTA Tennis Tour", sub:"Grand Slam & Masters odds" },
+    Basketball: { img:"https://images.unsplash.com/photo-1546519638-68e109498ffc?w=800&q=70", title:"NBA & EuroLeague", sub:"Live quarters & spreads" },
+    "Ice Hockey": { img:"https://images.unsplash.com/photo-1515703407324-5f753afd8be8?w=800&q=70", title:"NHL & KHL Hockey", sub:"Fast-paced puck markets" }
   };
 
-  const TAB_PAIRS = {
-    Top: [
-      ["Arsenal","Man City"],["Liverpool","Chelsea"],["Barcelona","Real Madrid"],["Bayern Munich","Dortmund"],["Inter Milan","AC Milan"],
-      ["PSG","Lyon"],["Napoli","Juventus"],["Atletico Madrid","Sevilla"],["Tottenham","Newcastle"],["Porto","Benfica"],
-      ["Ajax","PSV"],["Celtic","Rangers"],["Leipzig","Leverkusen"],["Monaco","Marseille"],["Roma","Lazio"],
-      ["Valencia","Villarreal"],["Aston Villa","Brighton"],["Sporting","Braga"],["Feyenoord","AZ"],["Galatasaray","Fenerbahce"]
+  const SPORT_DATA = {
+    Football: [
+      ["Arsenal","https://a.espncdn.com/i/teamlogos/soccer/500/359.png"],
+      ["Man City","https://a.espncdn.com/i/teamlogos/soccer/500/382.png"],
+      ["Liverpool","https://a.espncdn.com/i/teamlogos/soccer/500/364.png"],
+      ["Real Madrid","https://a.espncdn.com/i/teamlogos/soccer/500/86.png"],
+      ["Barcelona","https://a.espncdn.com/i/teamlogos/soccer/500/83.png"],
+      ["Bayern Munich","https://a.espncdn.com/i/teamlogos/soccer/500/132.png"],
+      ["Inter Milan","https://a.espncdn.com/i/teamlogos/soccer/500/110.png"],
+      ["PSG","https://a.espncdn.com/i/teamlogos/soccer/500/160.png"]
     ],
-    Live: [
-      ["Al Hilal","Al Nassr"],["Flamengo","Palmeiras"],["River Plate","Boca Juniors"],["LAFC","Inter Miami"],["Club America","Tigres"],
-      ["Gamba Osaka","Yokohama"],["Al Ahly","Zamalek"],["Wydad","Raja"],["Mamelodi","Orlando"],["Kaizer","SuperSport"],
-      ["Copenhagen","Malmo"],["Basel","Zurich"],["Salzburg","Sturm"],["Club Brugge","Anderlecht"],["Dinamo","Hajduk"],
-      ["Crvena Zvezda","Partizan"],["Olympiacos","Panathinaikos"],["AEK","PAOK"],["Sparta","Slavia"],["Legia","Lech"]
+    Tennis: [
+      ["Jannik Sinner","https://flagcdn.com/w80/it.png"],
+      ["Carlos Alcaraz","https://flagcdn.com/w80/es.png"],
+      ["Novak Djokovic","https://flagcdn.com/w80/rs.png"],
+      ["Daniil Medvedev","https://flagcdn.com/w80/ru.png"],
+      ["Alexander Zverev","https://flagcdn.com/w80/de.png"],
+      ["Iga Swiatek","https://flagcdn.com/w80/pl.png"],
+      ["Coco Gauff","https://flagcdn.com/w80/us.png"],
+      ["Aryna Sabalenka","https://flagcdn.com/w80/by.png"]
     ],
-    Upcoming: [
-      ["Bournemouth","Fulham"],["Brentford","Crystal Palace"],["Wolves","Everton"],["West Ham","Nottingham"],["Getafe","Mallorca"],
-      ["Girona","Osasuna"],["Bologna","Fiorentina"],["Torino","Udinese"],["Augsburg","Mainz"],["Hoffenheim","Freiburg"],
-      ["Lille","Nice"],["Rennes","Strasbourg"],["Al Ittihad","Al Shabab"],["Botafogo","Fluminense"],["Cruzeiro","Gremio"],
-      ["Toluca","Monterrey"],["Pachuca","Cruz Azul"],["Toronto","LA Galaxy"],["Seattle","Portland"],["Vancouver","Montreal"]
+    Basketball: [
+      ["LA Lakers","https://a.espncdn.com/i/teamlogos/nba/500/lal.png"],
+      ["Boston Celtics","https://a.espncdn.com/i/teamlogos/nba/500/bos.png"],
+      ["Golden State","https://a.espncdn.com/i/teamlogos/nba/500/gs.png"],
+      ["Denver Nuggets","https://a.espncdn.com/i/teamlogos/nba/500/den.png"],
+      ["Milwaukee Bucks","https://a.espncdn.com/i/teamlogos/nba/500/mil.png"],
+      ["Phoenix Suns","https://a.espncdn.com/i/teamlogos/nba/500/phx.png"]
     ],
-    "Top Bets": [
-      ["Real Madrid","Man City"],["Bayern Munich","Barcelona"],["Arsenal","Liverpool"],["Inter Milan","PSG"],["Juventus","Atletico Madrid"],
-      ["AC Milan","Dortmund"],["Chelsea","Napoli"],["Leverkusen","Porto"],["Benfica","Ajax"],["Sevilla","Roma"],
-      ["Lyon","Lazio"],["Brighton","Valencia"],["Villarreal","Monaco"],["Marseille","Sporting"],["Feyenoord","Galatasaray"],
-      ["Fenerbahce","Celtic"],["Rangers","Salzburg"],["Brugge","Olympiacos"],["PSV","Newcastle"],["Aston Villa","Tottenham"]
-    ],
-    Esports: [
-      ["Natus Vincere","FaZe Clan"],["G2 Esports","Team Vitality"],["MOUZ","Spirit"],["Cloud9","Liquid"],["Astralis","HEROIC"],
-      ["OG","Tundra"],["Falcons","BetBoom"],["Entity","Shopify"],["T1","Gen.G"],["G2 LoL","Fnatic"],
-      ["DRX","KT Rolster"],["BDS","MAD Lions"],["ENCE","BIG"],["Complexity","FURIA"],["NIP","fnatic CS"],
-      ["Aurora","9Pandas"],["VP","GamerLegion"],["Monte","APEKS"],["Execration","BOOM"],["Blacklist","Talon"]
+    "Ice Hockey": [
+      ["Toronto Maple Leafs","https://a.espncdn.com/i/teamlogos/nhl/500/tor.png"],
+      ["Edmonton Oilers","https://a.espncdn.com/i/teamlogos/nhl/500/edm.png"],
+      ["Florida Panthers","https://a.espncdn.com/i/teamlogos/nhl/500/fla.png"],
+      ["Colorado Avalanche","https://a.espncdn.com/i/teamlogos/nhl/500/col.png"],
+      ["Boston Bruins","https://a.espncdn.com/i/teamlogos/nhl/500/bos.png"],
+      ["NY Rangers","https://a.espncdn.com/i/teamlogos/nhl/500/nyr.png"]
     ]
   };
 
-  const TIME_OFFSET = { All: 0, Live: 4, "1h": 8, "2h": 12 };
-
-  const LOGO_POOL = [
-    "https://a.espncdn.com/i/teamlogos/soccer/500/359.png","https://a.espncdn.com/i/teamlogos/soccer/500/382.png",
-    "https://a.espncdn.com/i/teamlogos/soccer/500/364.png","https://a.espncdn.com/i/teamlogos/soccer/500/86.png",
-    "https://a.espncdn.com/i/teamlogos/soccer/500/83.png","https://a.espncdn.com/i/teamlogos/soccer/500/132.png",
-    "https://a.espncdn.com/i/teamlogos/soccer/500/363.png","https://a.espncdn.com/i/teamlogos/soccer/500/106.png"
-  ];
-
   const FOOTER_HTML = `
     <div class="site-footer">
-      <div class="ft-card" onclick="showToast('ZUME for iOS — 200 Points bonus')"><div><h4>ZUME for iOS ›</h4><p>200 Points for installing the app</p></div><i class="fa-brands fa-apple" style="font-size:28px;"></i></div>
-      <div class="ft-card" onclick="window.open('https://t.me/SupportAccount','_blank')"><div><h4>Support 24/7 ›</h4><p>Contact us on Telegram</p></div><i class="fa-brands fa-telegram" style="font-size:28px;color:var(--blue);"></i></div>
-      <div class="ft-socials">
-        <div class="ft-soc" onclick="window.open('https://t.me/SupportAccount','_blank')"><i class="fa-brands fa-whatsapp"></i></div>
-        <div class="ft-soc" onclick="window.open('https://t.me/SupportAccount','_blank')"><i class="fa-brands fa-telegram"></i></div>
-        <div class="ft-soc"><i class="fa-brands fa-instagram"></i></div>
-        <div class="ft-soc"><i class="fa-brands fa-facebook-f"></i></div>
-        <div class="ft-soc"><i class="fa-brands fa-x-twitter"></i></div>
-        <div class="ft-soc"><i class="fa-brands fa-discord"></i></div>
-      </div>
-      <div class="ft-bottom">
-        <div class="qr-badge"><i class="fa-solid fa-qrcode" style="font-size:24px;"></i><div><div>GAMECHECK</div><div style="font-size:9px;color:#16a34a;">VERIFIED</div></div></div>
-        <div><strong>18+</strong> © 2026 ZUME</div>
-      </div>
+      <div class="ft-card" onclick="showToast('Funny Bet Mobile App')"><i class="fa-brands fa-apple" style="font-size:22px;"></i><div><strong style="font-size:15px;">Funny Bet</strong><div style="font-size:12px;color:#9ca3af;">Mobile application</div></div></div>
+      <div class="ft-card" onclick="window.open('https://t.me/SupportAccount','_blank')"><i class="fa-solid fa-headset" style="font-size:22px;color:var(--pink);"></i><div><strong style="font-size:14px;">CUSTOMER SUPPORT</strong><div style="font-size:12px;color:#9ca3af;">Ask any questions</div></div></div>
+      <div class="ft-copy">Copyright © 2026 «Funny Bet».</div>
+      <div class="ft-legal">Funny Bet uses cookies to ensure the best user experience.</div>
     </div>`;
 
-  let spTab = "Top", spCat = "Football", spTime = "All", homeSlideIdx = 0, casinoSlideIdx = 0, activeGameName = "";
+  let sportMode = "sports", sportCat = "Football", cdInt = null, captchaLocked = false;
 
-  function save(){ localStorage.setItem(KEY, JSON.stringify(state)); syncUI(); }
-  function syncUI(){
-    guestHdr.classList.toggle("hidden", state.loggedIn);
-    userHdr.classList.toggle("hidden", !state.loggedIn);
-    const fmt = "Br " + Number(state.balance||0).toFixed(2);
-    hdrBal.textContent = fmt;
-    if(stageBal) stageBal.textContent = fmt;
+  function save() {
+    localStorage.setItem(KEY, JSON.stringify(state));
+    localStorage.setItem("balance", String(state.balance));
+    syncUI();
   }
-  function showToast(m){ toast.textContent = m; toast.classList.remove("hidden"); clearTimeout(showToast._t); showToast._t = setTimeout(()=>toast.classList.add("hidden"),2200); }
-  function copyTxt(t){ navigator.clipboard?.writeText(t).catch(()=>{}); showToast("Copied: " + t); }
-  function scrollEl(id, x){ document.getElementById(id)?.scrollBy({left:x,behavior:"smooth"}); }
-  function scrollToId(id){ document.getElementById(id)?.scrollIntoView({behavior:"smooth"}); }
-  function openDrawer(id){ document.getElementById(id).classList.add("open"); }
-  function closeDrawer(id){ document.getElementById(id).classList.remove("open"); }
-  function goView(v){
+  function syncUI() {
+    document.getElementById("guestHdr").classList.toggle("hidden", state.loggedIn);
+    document.getElementById("userHdr").classList.toggle("hidden", !state.loggedIn);
+    const b = `${Number(state.balance||0).toFixed(0)} ETB`;
+    document.getElementById("hdrBal").textContent = b;
+    document.getElementById("pBal").textContent = b;
+    document.getElementById("pName").textContent = state.name || "Player";
+  }
+
+  window.addEventListener("message", (event) => {
+    const d = event.data;
+    if (!d || typeof d !== "object") return;
+    if (typeof d.balance === "number" && !isNaN(d.balance)) {
+      state.balance = Math.max(0, d.balance); save();
+    } else if (typeof d.delta === "number" && !isNaN(d.delta)) {
+      state.balance = Math.max(0, Number(state.balance || 0) + d.delta); save();
+    } else if (d.type === "bet" && typeof d.amount === "number") {
+      state.balance = Math.max(0, Number(state.balance || 0) - Math.abs(d.amount)); save();
+    } else if (d.type === "win" && typeof d.amount === "number") {
+      state.balance = Math.max(0, Number(state.balance || 0) + Math.abs(d.amount)); save();
+    }
+  });
+
+  function showToast(m) {
+    const t = document.getElementById("toast"); t.textContent = m; t.classList.remove("hidden");
+    clearTimeout(showToast._t); showToast._t = setTimeout(()=>t.classList.add("hidden"), 2300);
+  }
+  function copyText(txt) { navigator.clipboard?.writeText(txt).catch(()=>{}); showToast("Copied: " + txt); }
+  function openDrawer(id) { document.getElementById(id).classList.add("open"); }
+  function closeDrawer(id) { document.getElementById(id).classList.remove("open"); }
+  function toggleSportsPop() { hideCasinoPop(); document.getElementById("sportsPopup").classList.toggle("hidden"); }
+  function hideSportsPop() { document.getElementById("sportsPopup").classList.add("hidden"); }
+  function toggleCasinoPop() { hideSportsPop(); document.getElementById("casinoPopup").classList.toggle("hidden"); }
+  function hideCasinoPop() { document.getElementById("casinoPopup").classList.add("hidden"); }
+  function openGamesWithTitle(t) { document.getElementById("gamesHdrTitle").textContent = t; goView("games"); }
+
+  function syncGameBannerDots(el) {
+    const idx = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
+    document.querySelectorAll("#gBDots i").forEach((dot, i) => dot.classList.toggle("on", i === idx));
+  }
+
+  function filterMenu(q) {
+    const term = q.trim().toLowerCase();
+    document.querySelectorAll("#menuListBody .menu-row").forEach(row => {
+      row.style.display = row.textContent.toLowerCase().includes(term) ? "" : "none";
+    });
+  }
+
+  function goView(v) {
+    hideSportsPop(); hideCasinoPop();
     document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));
     document.getElementById("view-"+v)?.classList.add("active");
     window.scrollTo(0,0);
   }
 
-  function formatCountdown(sec){
-    const d = Math.floor(sec / 86400);
-    const h = String(Math.floor((sec % 86400) / 3600)).padStart(2,"0");
-    const m = String(Math.floor((sec % 3600) / 60)).padStart(2,"0");
-    const s = String(sec % 60).padStart(2,"0");
-    return `${d}d : ${h} : ${m} : ${s}`;
+  function startReg() { setRegStep(1); goView("register"); }
+  function setRegStep(n) {
+    [1,2,3].forEach(i => { document.getElementById("regStep"+i).classList.toggle("hidden", i!==n); document.getElementById("sc"+i).classList.toggle("done", i<=n); });
+    document.getElementById("regStepLbl").textContent = `Step ${n} of 3`;
   }
-  setInterval(()=>{
-    document.querySelectorAll(".live-countdown").forEach(el=>{
-      let sec = Number(el.dataset.sec || 244072) - 1;
-      if(sec < 0) sec = 244072;
-      el.dataset.sec = sec;
-      el.textContent = formatCountdown(sec);
+  function regNext1() {
+    if (!rFirst.value.trim() || !rLast.value.trim() || !rEmail.value.includes("@")) return showToast("Enter valid name and email");
+    setRegStep(2);
+  }
+  function regNext2() {
+    if (!/^(9|09)\d{8}$/.test(rPhone.value.trim())) return showToast("Enter valid phone");
+    setRegStep(3);
+  }
+
+  function resetGoalCaptcha() {
+    captchaLocked = false;
+    sliderThumb.style.left = "3px";
+    svgBall.setAttribute("transform", "translate(278, 142)");
+    goalStatus.className = "goal-status";
+    goalStatus.textContent = "Goal zone: center (44% - 58%)";
+  }
+  function openGoalCaptcha() {
+    if (rPass.value.length < 8 || rPass.value !== rPass2.value) return showToast("Passwords must match (8+ chars)");
+    resetGoalCaptcha();
+    openDrawer("captchaModal");
+  }
+  (function initGoalDrag(){
+    const track = document.getElementById("sliderTrack");
+    const thumb = document.getElementById("sliderThumb");
+    let dragging = false, startX = 0, baseLeft = 3, pct = 0;
+
+    function updateFromPct(p) {
+      pct = Math.max(0, Math.min(100, p));
+      const maxLeft = track.clientWidth - thumb.clientWidth - 6;
+      thumb.style.left = (3 + (pct / 100) * maxLeft) + "px";
+      const bx = 48 + (pct / 100) * 264;
+      const inGoal = pct >= 44 && pct <= 58;
+      const by = inGoal ? 108 : 142;
+      svgBall.setAttribute("transform", `translate(${bx.toFixed(1)}, ${by})`);
+    }
+
+    thumb.addEventListener("pointerdown", (e) => {
+      if (captchaLocked) return;
+      dragging = true; startX = e.clientX; baseLeft = parseFloat(thumb.style.left || 3) - 3;
+      thumb.setPointerCapture(e.pointerId);
     });
-  }, 1000);
+    thumb.addEventListener("pointermove", (e) => {
+      if (!dragging || captchaLocked) return;
+      const maxLeft = Math.max(1, track.clientWidth - thumb.clientWidth - 6);
+      const nextLeft = Math.max(0, Math.min(maxLeft, baseLeft + (e.clientX - startX)));
+      updateFromPct((nextLeft / maxLeft) * 100);
+    });
+    function finishDrag() {
+      if (!dragging || captchaLocked) return;
+      dragging = false;
+      if (pct >= 44 && pct <= 58) {
+        captchaLocked = true;
+        goalStatus.className = "goal-status ok"; goalStatus.textContent = "GOAL! Success!";
+        setTimeout(() => {
+          closeDrawer("captchaModal");
+          state.loggedIn = true; state.name = rFirst.value.trim(); state.email = rEmail.value.trim();
+          state.phone = rPhone.value.trim(); state.pass = rPass.value; save();
+          showToast("Success!"); startCountdown10();
+        }, 550);
+      } else {
+        goalStatus.className = "goal-status err"; goalStatus.textContent = "Missed! Drag to center goal to score.";
+        setTimeout(resetGoalCaptcha, 600);
+      }
+    }
+    thumb.addEventListener("pointerup", finishDrag);
+    thumb.addEventListener("pointercancel", finishDrag);
+  })();
 
-  function openTeleAmountStep(){
-    if(!state.loggedIn) return goView("register");
-    teleAmountPanel.classList.remove("hidden");
+  function startCountdown10() {
+    goView("regDone"); let s = 10; cdTimerTxt.textContent = "00:10"; cdBar.style.width = "100%";
+    clearInterval(cdInt); cdInt = setInterval(()=>{ s--; cdTimerTxt.textContent = `00:${String(Math.max(0,s)).padStart(2,"0")}`; cdBar.style.width = (s*10)+"%"; if(s<=0) finishCountdownToHome(); }, 1000);
   }
-  function pickDepAmt(val, el){
-    document.querySelectorAll(".amt-chip").forEach(c=>c.classList.remove("active"));
-    el.classList.add("active");
-    depPickInput.value = val;
+  function finishCountdownToHome() { clearInterval(cdInt); goView("home"); }
+  function doLogin() { state.loggedIn = true; save(); goView("home"); showToast("Logged in!"); }
+  function logoutUser() { state.loggedIn = false; save(); closeDrawer("menuDrawer"); closeDrawer("profileDrawer"); goView("home"); }
+
+  function openTelebirrModal() { if (!state.loggedIn) return startReg(); openDrawer("teleModal"); }
+  function confirmTelebirrDeposit() {
+    const amt = Number(depAmt.value || 0);
+    const tx = depTx.value.trim().toUpperCase();
+    if (amt < 500 || amt > 7500) return showToast("Amount must be 500 - 7,500 ETB");
+    if (tx.length < 5) return showToast("Enter valid Transaction ID");
+    if (state.usedTx.includes(tx)) return showToast("Transaction ID already used");
+    state.usedTx.push(tx); state.balance += amt; save();
+    closeDrawer("teleModal"); goView("home"); showToast(`+${amt} ETB confirmed!`);
   }
-  function goTeleP2P(){
-    const amt = Number(depPickInput.value || 0);
-    if(amt < 100 || amt > 50000) return showToast("Amount must be 100 - 50,000 ETB");
-    depAmt.value = amt;
-    txStatus.className = "tx-status";
-    txStatus.textContent = "";
-    goView("depositP2P");
+  function doWithdraw() {
+    const amt = Number(wdAmt.value || 0);
+    if (amt < 500 || amt > state.balance) return showToast("Invalid amount");
+    state.balance -= amt; save(); goView("home"); showToast("Withdraw requested");
+  }
+  function changePass() { if (newPass.value.length < 8) return showToast("Min 8 chars"); state.pass = newPass.value; save(); showToast("Password updated"); }
+
+  function setProfTab(tab) {
+    const b = document.getElementById("profTabBody");
+    if (tab === "promo") {
+      b.innerHTML = `<div style="background:#fff;padding:24px;text-align:center;"><div style="font-size:22px;font-weight:900;color:var(--pink);">100% UP TO 3,500 ETB</div></div>`;
+    } else if (tab === "settings") {
+      b.innerHTML = `
+        <div class="menu-row" onclick="closeDrawer('profileDrawer');goView('deposit')"><span class="ml"><i class="fa-solid fa-dollar-sign"></i>My accounts</span></div>
+        <div class="menu-row" onclick="closeDrawer('profileDrawer');goView('security')"><span class="ml"><i class="fa-solid fa-user"></i>Account</span></div>
+        <div class="menu-row" onclick="closeDrawer('profileDrawer');goView('sports')"><span class="ml"><i class="fa-solid fa-futbol"></i>My sports</span></div>
+        <div class="menu-row" onclick="logoutUser()"><span class="ml"><i class="fa-solid fa-power-off"></i>Log out on all devices</span></div>`;
+    } else {
+      b.innerHTML = `
+        <div class="menu-sec">ACCOUNT</div>
+        <div class="menu-row" onclick="closeDrawer('profileDrawer');goView('betHistory')"><span class="ml"><i class="fa-solid fa-clock-rotate-left"></i>Bet history</span></div>
+        <div class="menu-row" onclick="closeDrawer('profileDrawer');goView('deposit')"><span class="ml"><i class="fa-solid fa-circle-arrow-down"></i>Make a deposit</span></div>
+        <div class="menu-row" onclick="closeDrawer('profileDrawer');goView('withdraw')"><span class="ml"><i class="fa-solid fa-circle-arrow-up"></i>Withdraw funds</span></div>
+        <div class="menu-row" onclick="closeDrawer('profileDrawer');goView('betHistory')"><span class="ml"><i class="fa-solid fa-arrow-right-arrow-left"></i>Transaction history</span></div>
+        <div class="menu-row" onclick="closeDrawer('profileDrawer');goView('info')"><span class="ml"><i class="fa-solid fa-comment-dollar"></i>Payment queries</span></div>
+        <div class="menu-row" onclick="closeDrawer('profileDrawer');goView('info')"><span class="ml"><i class="fa-solid fa-receipt"></i>Payment proofs</span></div>
+        <div class="menu-sec">PROFILE</div>
+        <div class="menu-row" onclick="closeDrawer('profileDrawer');goView('info')"><span class="ml"><i class="fa-solid fa-user"></i>Personal profile</span></div>
+        <div class="menu-row" onclick="closeDrawer('profileDrawer');goView('security')"><span class="ml"><i class="fa-solid fa-lock"></i>Security</span></div>
+        <div class="menu-row" onclick="closeDrawer('profileDrawer');goView('info')"><span class="ml"><i class="fa-solid fa-shield-heart"></i>Responsible Gambling</span></div>
+        <div class="menu-sec">OTHER</div>
+        <div class="menu-row" onclick="copyText(location.href)"><span class="ml"><i class="fa-solid fa-user-group"></i>Invite friends</span></div>
+        <div class="menu-row" onclick="logoutUser()"><span class="ml"><i class="fa-solid fa-right-from-bracket"></i>Log out</span></div>`;
+    }
   }
 
-  function syncDots(dotsId, el){
-    const idx = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
-    document.querySelectorAll(`#${dotsId} i`).forEach((d,i)=>d.classList.toggle("on", i===idx));
+  function makeMatchHtml(idx, mode, cat, horiz) {
+    const pool = SPORT_DATA[cat] || SPORT_DATA.Football;
+    const a = pool[idx % pool.length];
+    const b = pool[(idx + 1) % pool.length];
+    const o1 = (1.35 + ((idx * 17) % 240) / 100).toFixed(2);
+    const ox = (2.85 + ((idx * 13) % 140) / 100).toFixed(2);
+    const o2 = (1.55 + ((idx * 19) % 280) / 100).toFixed(2);
+    const s1 = mode === "live" ? (idx % 4) : "";
+    const s2 = mode === "live" ? ((idx + 1) % 3) : "";
+    const fb = cat === "Tennis" ? TENNIS_BALL_SVG : "";
+    const onerr = fb ? `onerror="this.src='${fb}'"` : `onerror="this.style.visibility='hidden'"`;
+    return `
+      <div class="match-card ${horiz ? 'horiz' : 'vert'}">
+        <div class="mc-top"><span>${mode === 'live' ? '🔴 ' + (20 + (idx % 65)) + "'" : '24/12 ' + (14 + (idx % 9)) + ':00'}</span><span>${cat}</span></div>
+        <div class="mc-team-row"><span class="mc-tleft"><img src="${a[1]}" ${onerr}/>${a[0]}</span><strong>${s1}</strong></div>
+        <div class="mc-team-row"><span class="mc-tleft"><img src="${b[1]}" ${onerr}/>${b[0]}</span><strong>${s2}</strong></div>
+        <div class="odds-3">
+          <div class="odd-b" onclick="this.classList.toggle('picked')"><small>W1</small><strong>${o1}</strong></div>
+          <div class="odd-b" onclick="this.classList.toggle('picked')"><small>DRAW</small><strong>${ox}</strong></div>
+          <div class="odd-b" onclick="this.classList.toggle('picked')"><small>W2</small><strong>${o2}</strong></div>
+        </div>
+      </div>`;
   }
-  setInterval(()=>{
-    const h = document.getElementById("homeBannerCarousel");
-    if(h && h.offsetParent){ homeSlideIdx = (homeSlideIdx + 1) % 4; h.scrollTo({ left: homeSlideIdx * h.clientWidth, behavior: "smooth" }); }
-    const c = document.getElementById("casinoBannerCarousel");
-    if(c && c.offsetParent){ casinoSlideIdx = (casinoSlideIdx + 1) % 4; c.scrollTo({ left: casinoSlideIdx * c.clientWidth, behavior: "smooth" }); }
-  }, 4000);
 
-  function gameCard(g, idx){
-    const playing = 40 + ((idx * 37) % 420);
-    return `<div class="g-card" onclick="launchGame('${g.f}','${g.t}')"><div class="g-thumb"><img src="${g.i}" onerror="this.src='game1.jpg'" /></div><div class="g-meta"><span class="g-dot"></span>${playing} playing</div><div class="g-name">${g.t}</div></div>`;
+  function renderSportHero() {
+    const h = SPORT_HERO[sportCat] || SPORT_HERO.Football;
+    sportHeroBanner.innerHTML = `<img src="${h.img}" onerror="this.style.display='none'" /><div class="sport-hero-overlay"><h3>${h.title}</h3><p>${h.sub}</p></div>`;
   }
-  function launchGame(f,t){
-    if(!state.loggedIn) return goView("register");
-    activeGameName = t;
-    stageTitle.textContent = t.toUpperCase();
-    gameFrame.src = `./${encodeURI(f)}/index.html?balance=${encodeURIComponent(state.balance)}`;
+  function setSportMode(m) { sportMode = m; sportsHdrTitle.textContent = m === "live" ? "Live" : "Sports"; renderSportHero(); renderSportsList(); }
+  function setSportCat(c) { sportCat = c; renderSportPills(); renderSportHero(); renderSportsList(); }
+  function renderSportPills() {
+    const cats = [["Football","fa-futbol"],["Tennis","fa-table-tennis-paddle-ball"],["Basketball","fa-basketball"],["Ice Hockey","fa-hockey-puck"]];
+    sportCatPills.innerHTML = cats.map(([n,ic]) => `<button type="button" class="sp-pill ${sportCat===n?'active':''}" onclick="setSportCat('${n}')"><i class="fa-solid ${ic}"></i>${n}</button>`).join("");
+  }
+  function renderSportsList() {
+    const count = sportMode === "live" ? 40 : 70;
+    sportsMatchesList.innerHTML = Array.from({length:count}, (_,i) => makeMatchHtml(i, sportMode, sportCat, false)).join("");
+  }
+
+  function launchGame(folder, title) {
+    if (!state.loggedIn) return startReg();
+    stageTitle.textContent = title.toUpperCase();
+    localStorage.setItem("balance", String(state.balance));
+    gameFrame.src = `./${encodeURI(folder)}/index.html?balance=${encodeURIComponent(state.balance)}`;
     document.body.classList.add("game-open"); gameStage.classList.add("open");
-    syncUI();
   }
-  function closeGame(){ gameFrame.src="about:blank"; gameStage.classList.remove("open"); document.body.classList.remove("game-open"); }
-
-  function roundBet(amt){
-    if(state.balance < amt) return showToast("Insufficient ETB balance");
-    state.balance -= amt;
-    state.bets.unshift({ match: activeGameName + " Bet", stake: amt, status: "Pending", time: "Just now" });
-    save(); showToast(`-${amt} ETB bet placed`);
-  }
-  function roundWin(amt){
-    state.balance += amt;
-    state.bets.unshift({ match: activeGameName + " Win", stake: amt, status: "Won", time: "Just now" });
-    save(); showToast(`+${amt} ETB added to wallet`);
-  }
-  function roundLoss(amt){
-    state.balance = Math.max(0, state.balance - amt);
-    state.bets.unshift({ match: activeGameName + " Loss", stake: amt, status: "Lost", time: "Just now" });
-    save(); showToast(`-${amt} ETB deducted`);
+  function closeGameStage() {
+    try {
+      const bStr = localStorage.getItem("balance");
+      if (bStr !== null && !isNaN(Number(bStr))) { state.balance = Math.max(0, Number(bStr)); save(); }
+    } catch(_){}
+    gameFrame.src = "about:blank"; gameStage.classList.remove("open"); document.body.classList.remove("game-open");
   }
 
-  window.addEventListener("message", (ev)=>{
-    const d = ev.data;
-    if(!d || typeof d !== "object") return;
-    if(d.type === "ZUME_BET" && Number(d.amount) > 0) roundBet(Number(d.amount));
-    if(d.type === "ZUME_WIN" && Number(d.amount) > 0) roundWin(Number(d.amount));
-    if(d.type === "ZUME_LOSS" && Number(d.amount) > 0) roundLoss(Number(d.amount));
+  ["homeFooterSlot","sportsFooterSlot","nationalFooterSlot","liveCasinoFooterSlot","gamesFooterSlot"].forEach(id => {
+    const el = document.getElementById(id); if (el) el.innerHTML = FOOTER_HTML;
   });
-
-  function renderHome(){
-    homePop.innerHTML = GAMES_81.slice(0,5).map(gameCard).join("");
-    homeAll.innerHTML = GAMES_81.slice(5,10).map(gameCard).join("");
-    homeZume.innerHTML = GAMES_81.slice(10,15).map(gameCard).join("");
-  }
-  function renderCasino(filter=""){
-    const sections = [
-      ["cQuick","Quick games",0],["cPop","Popular",5],["cSlots","Slots",10],
-      ["cBuy","Bonus Buy",15],["cWag","Bonus Wagering",20],["cNew","New",25],
-      ["cZume","ZUME Games",30],["cBuf","Buffalo Slots",35],["cOnly","Only on ZUME",40]
-    ];
-    const q = filter.trim().toLowerCase();
-    casinoSections.innerHTML = sections.map(([id,title,start])=>{
-      const list = q ? GAMES_81.filter(g=>g.t.toLowerCase().includes(q)).slice(0,5) : GAMES_81.slice(start,start+5);
-      return `<div class="game-block"><div class="sec-head" id="${id}"><span class="sec-title">${title}</span></div><div class="g-scroll">${list.map((g,i)=>gameCard(g,start+i)).join("")}</div></div>`;
-    }).join("");
-  }
-  function filterCasino(v){ renderCasino(v); }
-
-  function renderLeagueBadges(){
-    leagueBadges.innerHTML = LEAGUES_10.map(([name,flag,bg,code])=>`
-      <div class="lb-item" onclick="showToast('${name}')">
-        <div class="lb-circle" style="background:${bg}">
-          <img src="${flag}" alt="${code}" onerror="this.remove();this.parentElement.textContent='${code}'" />
-        </div>
-        <span>${name}</span>
-      </div>`).join("");
-  }
-  function renderSpCats(){
-    const cats = spTab==="Esports"
-      ? [["Esports",SPORT_BALL_PHOTOS.Esports],["CS2",SPORT_BALL_PHOTOS.Esports],["Dota 2",SPORT_BALL_PHOTOS.Esports],["LoL",SPORT_BALL_PHOTOS.Esports]]
-      : [["Football",SPORT_BALL_PHOTOS.Football],["Basketball",SPORT_BALL_PHOTOS.Basketball],["Tennis",SPORT_BALL_PHOTOS.Tennis],["Ice Hockey",SPORT_BALL_PHOTOS["Ice Hockey"]]];
-    spCatRow.innerHTML = cats.map(([n,img])=>`
-      <div class="sc-item ${spCat===n?'active':''}" onclick="spCat='${n}';renderSpCats();renderSports();">
-        <div class="sc-circle"><img src="${img}" alt="${n}" onerror="this.style.display='none'" /></div>
-        <span>${n}</span>
-      </div>`).join("");
-  }
-  function setSpTab(t,el){
-    spTab=t; document.querySelectorAll("#spTopTabs .ptab").forEach(b=>b.classList.remove("active")); el.classList.add("active");
-    if(t==="Esports") spCat="Esports"; else if(spCat==="Esports") spCat="Football";
-    renderSpCats(); renderSports();
-  }
-  function setSpTime(t,el){
-    spTime=t; document.querySelectorAll("#spTimeRow .ptab").forEach(b=>b.classList.remove("active")); el.classList.add("active");
-    renderSports();
-  }
-
-  function makeMatchCard(pair, idx, timeShift){
-    const [a,b] = pair;
-    const la = LOGO_POOL[(idx + timeShift) % LOGO_POOL.length], lb = LOGO_POOL[(idx + timeShift + 3) % LOGO_POOL.length];
-    const o1 = (1.35 + ((idx*17 + timeShift*9)%220)/100).toFixed(2);
-    const ox = (2.85 + ((idx*11 + timeShift*5)%120)/100).toFixed(2);
-    const o2 = (1.55 + ((idx*19 + timeShift*7)%240)/100).toFixed(2);
-    return `<div class="match-card">
-      <div class="mc-league"><span>${spTab} • ${spTime}</span><span class="mc-live-pill">LIVE</span></div>
-      <div class="mc-team"><span class="mc-tinfo"><img src="${la}" />${a}</span><strong>${(idx+timeShift)%3}</strong></div>
-      <div class="mc-team"><span class="mc-tinfo"><img src="${lb}" />${b}</span><strong>${(idx+timeShift+1)%3}</strong></div>
-      <div class="odds-row">
-        <div class="odd-btn" onclick="this.classList.toggle('picked')"><span>1</span><strong>${o1}</strong></div>
-        <div class="odd-btn" onclick="this.classList.toggle('picked')"><span>X</span><strong>${ox}</strong></div>
-        <div class="odd-btn" onclick="this.classList.toggle('picked')"><span>2</span><strong>${o2}</strong></div>
-      </div>
-    </div>`;
-  }
-
-  function renderSports(){
-    if(spTab==="Bet History"){
-      const extra = state.bets.slice(0,2);
-      const rows = extra.length ? extra : [
-        { match: "Arsenal vs Man City • 1X2", stake: 250, status: "Settled", time: "Yesterday" },
-        { match: "Real Madrid vs Barcelona • Over 2.5", stake: 500, status: "Settled", time: "2d ago" }
-      ];
-      sportsContent.innerHTML = `
-        <div class="form-card" style="text-align:center;padding:28px 16px;color:var(--muted);font-weight:800;">You have no betting history</div>
-        <div class="sec-head"><span class="sec-title">Recent Bets</span></div>
-        ${rows.map(r=>`<div class="hist-item"><div><strong>${r.match}</strong><div style="font-size:11.5px;color:var(--muted)">${r.time}</div></div><div style="text-align:right;"><strong style="color:var(--lime)">Br ${Number(r.stake).toFixed(2)}</strong><div style="font-size:11px;color:var(--muted)">${r.status}</div></div></div>`).join("")}
-      `;
-      return;
-    }
-
-    const basePairs = TAB_PAIRS[spTab] || TAB_PAIRS.Top;
-    const shift = TIME_OFFSET[spTime] || 0;
-    const rotated = basePairs.map((_,i)=>basePairs[(i + shift) % basePairs.length]);
-    const cols = [];
-    for(let c=0; c<4; c++){
-      const slice = rotated.slice(c*5, c*5+5);
-      if(!slice.length) continue;
-      cols.push(`<div class="sp-col">${slice.map((p,i)=>makeMatchCard(p, c*5+i, shift)).join("")}</div>`);
-    }
-
-    sportsContent.innerHTML = `
-      <div class="sec-head">
-        <span class="sec-title">${spTab} — ${spCat} (${spTime})</span>
-        <div class="sec-arrows">
-          <button class="arr-btn" onclick="scrollEl('spColsTrack',-338)">‹</button>
-          <button class="arr-btn" onclick="scrollEl('spColsTrack',338)">›</button>
-        </div>
-      </div>
-      <div class="sp-columns-scroll" id="spColsTrack">${cols.join("")}</div>
-    `;
-  }
-
-  function doRegister(){
-    if(rPass.value.length < 8) return showToast("Password must be at least 8 characters");
-    const rawPhone = rPhone.value.trim().replace(/^0/,"");
-    state.loggedIn = true; state.phone = "+251" + rawPhone; state.email = rEmail.value.trim(); save();
-    goView("regBonus");
-  }
-  function doSocialReg(provider){
-    state.loggedIn = true; save(); showToast("Registered with " + provider); goView("regBonus");
-  }
-  function doLogin(){ state.loggedIn = true; save(); goView("home"); showToast("Welcome to ZUME"); }
-
-  function validateTelebirrTx(tx){
-    const clean = tx.trim().toUpperCase();
-    if(!/^[A-Z0-9]{8,20}$/.test(clean)) return { ok:false, msg:"FAIL: Invalid Transaction ID format (8-20 alphanumeric chars required)" };
-    if(/^(0+|1+|12345678+|TEST+|FAKE+|AAAA+)$/.test(clean)) return { ok:false, msg:"FAIL: Unverified/test Transaction ID rejected" };
-    if(state.usedTx.includes(clean)) return { ok:false, msg:"FAIL: Transaction ID already used" };
-    return { ok:true, clean };
-  }
-
-  function confirmDeposit(){
-    const amt = Number(depAmt.value||0);
-    if(amt < 100 || amt > 50000){
-      txStatus.className = "tx-status err";
-      txStatus.textContent = "FAIL: Amount must be between 100 and 50,000 ETB";
-      return;
-    }
-    const res = validateTelebirrTx(depTx.value);
-    if(!res.ok){
-      txStatus.className = "tx-status err";
-      txStatus.textContent = res.msg;
-      return;
-    }
-    state.usedTx.push(res.clean);
-    state.balance += amt;
-    save();
-    txStatus.className = "tx-status ok";
-    txStatus.textContent = `VERIFIED: +${amt} ETB credited (TX ${res.clean})`;
-    showToast(`+${amt} ETB confirmed via AZEMERAW`);
-    setTimeout(()=>goView("home"), 900);
-  }
-
-  ["homeFooter","casinoFooter","fmFooter","sportsFooter"].forEach(id=>document.getElementById(id).innerHTML=FOOTER_HTML);
-  renderHome(); renderCasino(); renderLeagueBadges(); renderSpCats(); renderSports(); syncUI();
+  homeLiveScroll.innerHTML = Array.from({length:12},(_,i)=>makeMatchHtml(i,"live","Football",true)).join("");
+  homeSportsScroll.innerHTML = Array.from({length:12},(_,i)=>makeMatchHtml(i+2,"sports","Football",true)).join("");
+  homeCasino10.innerHTML = GAMES_82.slice(0,12).map(g=>`<div class="game-card-h" onclick="launchGame('${g.f}','${g.t}')"><img src="${g.i}" /><div class="gn">${g.t}</div></div>`).join("");
+  homeGames10.innerHTML = GAMES_82.slice(12,24).map(g=>`<div class="game-card-h" onclick="launchGame('${g.f}','${g.t}')"><img src="${g.i}" /><div class="gn">${g.t}</div></div>`).join("");
+  allGamesGrid.innerHTML = GAMES_82.map(g=>`<div class="gcard-dark" onclick="launchGame('${g.f}','${g.t}')"><img src="${g.i}" /><div class="gn">${g.t}</div></div>`).join("");
+  setProfTab("profile"); renderSportPills(); renderSportHero(); renderSportsList(); syncUI();
 </script>
 </body>
 </html>
